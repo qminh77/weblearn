@@ -22,6 +22,13 @@
   const rowButtons = new Map<number, HTMLButtonElement>();
   const filename = (file: SourceFile) => file.path.split('/').at(-1) ?? file.path;
   let current: StudySelection;
+  const trail: {lesson: Lesson; file: string; line: number; guide: number | null}[] = [];
+  byId('trace-back').addEventListener('click', () => {
+    const last = trail.pop();
+    if (!last) return;
+    openSelection(last.lesson,last.file,last.line,last.guide,true);
+    moveInCode(last.line,true);
+  });
   let cursor = 0;
   let cursorIndex = 0;
   let toastTimer: number | undefined;
@@ -98,6 +105,31 @@
       jump.append(element('span','mono', filename(files[file]) + ' · dòng ' + line));
       body.append(jump);
     }
+    const extra = element('details', 'other-checks');
+    extra.append(element('summary', '', 'Điều kiện khác trong các tệp của bài'));
+    extra.addEventListener('toggle', () => {
+      if (!extra.open || extra.childElementCount > 1) return;
+      const primary = new Set(decisionsFor(lesson).map(check => check.file + ':' + check.line));
+      for (const id of lesson.files) {
+        const group = element('details');
+        for (const row of rowsByFile.get(id)?.values() ?? []) {
+          if (!row.decision || primary.has(id + ':' + row.number)) continue;
+          const jump = button('text-button condition-link', row.decision.question, () => {
+            dialog.close();
+            openSelection(lesson, id, row.number);
+            inspector.scrollIntoView({ block: 'nearest' });
+            byId('decision-question').focus({ preventScroll: true });
+          });
+          jump.append(element('span','mono','Dòng ' + row.number));
+          group.append(jump);
+        }
+        if (group.childElementCount) {
+          group.prepend(element('summary','',filename(files[id]) + ' · ' + group.childElementCount));
+          extra.append(group);
+        }
+      }
+    });
+    body.append(extra);
     dialog.showModal();
   });
 
@@ -353,7 +385,20 @@
       byId('decision-no').textContent = row.decision.no;
     }
     byId('line-note').textContent = guidePoint?.[2] ?? row.explanation;
-    byId('line-note').hidden = Boolean(row.decision);
+    byId('line-note').hidden = !guidePoint && !row.detailed;
+    byId('syntax-notes').replaceChildren(...row.syntax.map(note => element('li','',note)));
+    const subchecks = byId('subchecks');
+    subchecks.replaceChildren();
+    for (const check of [...row.more ?? [], ...row.parts ?? []]) {
+      const section = element('details','trace-check');
+      section.append(element('summary','',check.question));
+      for (const [label, result] of [['Nếu đúng',check.yes],['Nếu sai',check.no]]) {
+        const p = element('p');
+        p.append(element('strong','',label + ' · '),result);
+        section.append(p);
+      }
+      subchecks.append(section);
+    }
     byId('source-block').hidden = Boolean(row.decision);
     inspector.scrollTop = 0;
     for (const point of byId('walk-lines').querySelectorAll<HTMLButtonElement>('button')) {
@@ -388,23 +433,35 @@
       byId('next-step').onclick = () => openSelection(lesson, next[1], next[2]);
     }
     for (const link of byId('line-links').querySelectorAll('button')) link.remove();
+    const back = byId('trace-back');
+    const last = trail.at(-1);
+    back.hidden = !last;
+    if (last) back.textContent = '← Về ' + filename(files[last.file]) + ' · L' + last.line;
+    const trace = byId('trace-links');
+    trace.replaceChildren();
     const links = current.file.links?.[number] ?? [];
-    byId('line-links').hidden = links.length === 0;
+
     for (const [label, target, targetLine] of links) {
-      byId('line-links').append(button('text-button step-link', label + ' ↗', () => {
+      const group = / · L[0-9]+$/.test(label) ? trace : byId('line-links');
+      group.append(button('text-button step-link', label + ' ↗', () => {
         const nextLesson = lesson.files.includes(target) ? lesson : lessons.find((item) => item.files.includes(target));
         if (!nextLesson) return;
-        openSelection(nextLesson, target, targetLine);
+        const step = walkthrough(nextLesson).findIndex(item => item.file === target && item.points.some(([n]) => n === targetLine));
+        trail.push({ lesson, file: current.fileId, line: number, guide: current.guide });
+        if (trail.length > 60) trail.shift();
+        openSelection(nextLesson, target, targetLine, current.guide !== null && step >= 0 ? step : null, true);
         document.querySelector('.reading')?.scrollIntoView({ block: 'start' });
         moveInCode(cursor, true);
       }));
     }
+    trace.hidden = !trace.childElementCount;
+    byId('line-links').hidden = !byId('line-links').querySelector('button');
     jump.placeholder = String(number);
     moveInCode(number, focus);
     persist();
   }
 
-  function openSelection(lesson: Lesson, fileId: string, line: number, guide: number | null = null) {
+  function openSelection(lesson: Lesson, fileId: string, line: number, guide: number | null = null, tracing = false) {
     const file = files[fileId];
     const rows = rowsByFile.get(fileId);
     if (!rows || !file) return;
@@ -413,6 +470,7 @@
     const memberChanged = current?.lesson.member !== lesson.member;
     const numbers = [...rows.keys()];
     current = { lesson, fileId, file, rows, numbers, guide };
+    if (!tracing) trail.length = 0;
     if (memberChanged) {
       lessonFilter.value = '';
       actorFilter.value = '';

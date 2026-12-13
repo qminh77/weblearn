@@ -326,3 +326,13 @@ dialog::backdrop { background: #22312ba8; }
 .condition-link span { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; font-weight: 400; overflow-wrap: anywhere; }
 .has-decision .line-number::before { content: '↳'; color: #f1d490; padding-right: 3px; }
 .walk-point .branch-tag { white-space: nowrap; order: 1; margin-left: auto; color: #895120; font-weight: 650; }
+
+.syntax-help, .trace-check { margin: 12px 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.syntax-help ul { padding-left: 17px; margin: 6px 0 0; }
+.syntax-help li + li { margin-top: 5px; }
+.trace-check summary { cursor: pointer; font-weight: 650; }
+.trace-check p { margin: 6px 0; }
+.trace-links { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.trace-links button, .condition-link, .other-checks { overflow-wrap: anywhere; }
+#decision:not([hidden]) + .line-explanation { margin-top: 12px; font-size: 13px; color: var(--muted); }
+#trace-back { margin-bottom: 10px; overflow-wrap: anywhere; }

@@ -102,6 +102,7 @@
     <aside class="inspector" id="inspector" aria-labelledby="inspector-title">
       <div class="section-head inspector-heading"><h2 id="inspector-title">Giải thích dòng</h2><span class="mono" id="line-badge"></span></div>
       <div class="inspector-content">
+        <button type="button" class="text-button" id="trace-back" hidden>← Về nơi gọi</button>
         <pre class="excerpt" id="excerpt"></pre>
         <section id="decision" aria-labelledby="decision-question" hidden>
           <h3 id="decision-question" tabindex="-1"></h3>
@@ -111,6 +112,12 @@
           </dl>
         </section>
         <p class="line-explanation" id="line-note" aria-live="polite"></p>
+        <div id="subchecks"></div>
+        <div id="trace-links" class="trace-links" hidden></div>
+        <section class="syntax-help">
+          <h3 class="eyebrow">Đọc cú pháp</h3>
+          <ul id="syntax-notes"></ul>
+        </section>
         <div class="block" id="source-block">
           <p class="eyebrow" id="block-label">Trong luồng này</p>
           <h3 id="block-title"></h3>

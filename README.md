@@ -63,3 +63,21 @@ Các tab thành viên là bộ lọc học tập. File `study-data.js` chứa m�
 ## Cập nhật nội dung
 
 Dùng `npm run refresh-content` khi thư mục repo Ticket Bus nằm cạnh phòng học dưới tên `project`. Có thể chỉ định thư mục repo bằng `node build.mjs "/đường/dẫn/project"`. Script đọc một commit cố định, vì mốc file/dòng trong `curriculum.mjs`, `team.mjs`, `annotations.mjs`, `seat-walkthrough.mjs`, `logic.mjs`, `guides.mjs` và các file `*-guides.mjs` cần được đối chiếu trước khi đổi commit.
+
+## Lần theo từng dòng
+
+1. Mở một UC, chọn một dòng code. **Đọc cú pháp** giải thích toán tử, tên biến và lời gọi xuất hiện trên dòng đó. Bấm vào từng điều kiện phụ để đọc cách JavaScript bỏ qua vế phải của `&&`, `||`, `??` và cách `?.` dừng truy cập.
+2. Chọn **Nếu đúng**, **Nếu sai**, **Mở …** hoặc **Lệnh kế tiếp** khi có liên kết. Dùng **← Về …** để quay lại đúng dòng đã đọc trước đó. Với route, xem lần lượt middleware và controller. Lời gọi đăng ký route chạy khi khởi tạo ứng dụng, còn controller chạy khi nhận yêu cầu phù hợp.
+3. **Đọc điều kiện → Điều kiện khác trong các tệp của bài** cho phép tra cả những nhánh không có trong hướng dẫn chính. Một file có thể phục vụ nhiều UC.
+
+### Ví dụ nối từ router đến xử lý ghế
+
+Từ UC-DV-001, mở bước 3, dòng 24. Chọn **Xử lý booking.segment**. Đến dòng 54 và mở **bookingSegment**. Với chuyến 42, đón ở điểm 1 và trả ở điểm 3, các vế kiểm tra lỗi đều sai. Dòng 13 trả dữ liệu chặng. Bấm quay về rồi đọc dòng 55 và 56 của controller để thấy khi nào Express cho phép đi tiếp. Thử đổi điểm đón thành 3 và điểm trả thành 1 để dự đoán nơi dừng.
+
+### Cách tạo và kiểm tra lời giải
+
+`trace.mjs` dùng trình phân tích TypeScript lúc tạo dữ liệu để xác định cấu trúc JavaScript và đích khai báo hàm. `trace-view.mjs` đọc khối Handlebars, thẻ và khai báo CSS. Lời giải nghiệp vụ biên soạn riêng được giữ cùng phần giải nghĩa cú pháp tự động. Không cần chạy máy chủ Ticket Bus để đọc bài.
+
+Các liên kết biểu diễn đường đi có thể xác định từ mã nguồn tĩnh. Giá trị lúc chạy, lời gọi động, xử lý của thư viện và mã ngoài trích đoạn có thể không có đích mở được. Các ví dụ minh họa không phải kết quả chạy thực tế trên dữ liệu khách hàng.
+
+Chạy `npm run refresh-content`, `node --test trace.test.mjs`, `npm run typecheck` và `npm run build` để kiểm tra sau khi thay đổi.
