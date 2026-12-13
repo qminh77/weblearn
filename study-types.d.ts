@@ -1,7 +1,7 @@
 type StudyStep = [title: string, file: string, line: number, description: string];
 type SourceLink = [label: string, file: string, line: number];
 type SourceNote = { start: number; title: string; meaning: string };
-type SourceRow = { number: number; text: string; block: number; explanation: string; detailed: boolean };
+type SourceRow = { decision?: {question: string; yes: string; no: string}; number: number; text: string; block: number; explanation: string; detailed: boolean };
 type SourceFile = {
   path: string;
   layer: string;

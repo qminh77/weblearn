@@ -6,6 +6,7 @@ import { files, lessons } from './curriculum.mjs';
 import { specific, links } from './annotations.mjs';
 import { seatWalkthrough } from './seat-walkthrough.mjs';
 import { addGuides } from './logic.mjs';
+import { explainDecisions } from './decisions.mjs';
 import { includeSources, completeGuides } from './guides.mjs';
 import { loadTeam } from './team.mjs';
 
@@ -145,6 +146,7 @@ const mappedFiles = Object.fromEntries(Object.entries(files).map(([id, file]) =>
 }));
 
 completeGuides(lessons, mappedFiles, guides);
+explainDecisions(mappedFiles, lessons, guides);
 for (const lesson of lessons) {
   lesson.criteria = lesson.dossier?.criteria ?? [];
   for (const [, fileId, line] of lesson.steps) {

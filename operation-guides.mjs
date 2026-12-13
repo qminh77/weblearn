@@ -15,7 +15,7 @@ export function operations(n) {
     s('book-model','Tính hạn thanh toán',70,'Định danh|Lấy bản ghi theo ID đặt chỗ.',71,'Giới hạn theo chủ|Điều kiện này chỉ thêm khi có accountId. Quyền admin đã được kiểm tra ở router.',75,'Hạn cuối|Lấy thời điểm sớm hơn giữa hết giữ chỗ và giờ khởi hành.'),
     admin('Ghép các phần chi tiết',72,'Song song|Các truy vấn con độc lập nên có thể khởi chạy cùng lúc.',74,'Hủy|Chỉ tra hoàn tiền cho đơn đã hủy.',80,'Thanh toán|Ánh xạ mã trạng thái sang nhãn người đọc hiểu được.')];
   if (n === 3) return [
-    admin('Chọn chuyến còn bán',54,'Danh sách|Giới hạn ở các chuyến active trong tương lai.',43,'Chọn một chuyến|Khi có ID, kiểm tra lại trạng thái trên truy vấn.',46,'Chặng|Từ các lần dừng, cho phép chọn điểm đón và trả.'),
+    admin('Chọn chuyến còn bán',54,'Danh sách|Giới hạn ở các chuyến active trong tương lai.',43,'Chọn một chuyến|Khi có ID, kiểm tra lại trạng thái trên truy vấn.',45,'Kiểm tra chuyến|Chỉ chọn trong số chuyến thỏa điều kiện mở bán.',46,'Chặng|Từ các lần dừng, cho phép chọn điểm đón và trả.'),
     s('admin-book-route','Từ chọn ghế đến xác nhận',19,'Sơ đồ|Tải chặng trước khi mở trang ghế.',21,'Thông tin|Chuyển ghế đã chọn sang bước nhập hành khách.',22,'Xem lại|Kiểm tra dữ liệu trước khi ghi.',23,'Giữ chỗ|Áp giới hạn tần suất cho lần xác nhận.'),
     s('book-service','Giữ chỗ hộ',74,'Người thao tác|Kiểm tra lại quyền actorId ngay trong giao dịch.',75,'Chủ đơn|userId là tài khoản gắn với đặt chỗ, có thể khác người thao tác.',77,'Chiều về|Nhánh liên kết khứ hồi chỉ chạy khi không có actorId.',82,'Giá đổi|Ném lỗi để hoàn tác lần giữ chỗ có tổng tiền sai.')];
   if (n === 4 || n === 5) return [selected,
@@ -44,7 +44,7 @@ export function operations(n) {
     staff('Tải chuyến theo quyền',44,'Phạm vi|Truyền vai trò và mã chuyến cùng lúc.',53,'Trang|Lấy hành khách cho chuyến vừa chọn.'),
     s('operations-db','Xếp danh sách lên xe',32,'Đón|Ghép lần dừng đón với hành khách.',35,'Trả|Ghép riêng lần dừng trả để phân biệt chặng.',40,'Đúng chuyến|Chỉ chọn khách có trip_id tương ứng.',47,'Thứ tự|Xếp theo vị trí đón rồi đến thông tin ghế.',48,'Trang kế|Đọc dư một người để nhận biết trang tiếp theo.')];
   if(n===13) return [
-    staff('Xem trước rồi soát vé',77,'Xem|GET đọc mã vé từ query.',82,'Xác nhận|POST tra lại mã từ body.',88,'Ghi nhận|Truyền mã chuyến, vé và người soát.',90,'Đọc lại|Lấy trạng thái mới để hiển thị.'),
+    staff('Xem trước rồi soát vé',77,'Xem|GET đọc mã vé từ query.',82,'Xác nhận|POST tra lại mã từ body.',86,'Ngăn soát lặp|Kiểm tra thời điểm soát trước khi ghi nhận.',88,'Ghi nhận|Truyền mã chuyến, vé và người soát.',90,'Đọc lại|Lấy trạng thái mới để hiển thị.'),
     s('operations-db','Ràng buộc vé với chuyến',52,'Tìm vé|Lọc mã vé trong phạm vi hành khách chuyến đã chọn.',56,'Gọi cơ sở dữ liệu|Ba tham số truyền riêng theo kiểu bigint, UUID và bigint để ghi nhận soát vé.')];
   if(n===14) return [
     reports('Chọn kỳ thống kê',57,'Bộ lọc|Đọc khoảng thời gian từ form chung.',59,'Sai kỳ|Trả 422 trước khi chạy báo cáo.',60,'Tổng hợp|Dùng một range cho các phần.'),

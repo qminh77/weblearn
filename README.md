@@ -19,6 +19,14 @@ Phòng học TypeScript cho năm thành viên, gồm 129 hồ sơ UC thuộc che
 | Khoa | Vận hành và trợ lý | 20 | 140 |
 | **Tổng** | | **129** | **1.030** |
 
+## Đọc điều kiện
+
+Bấm **Đọc điều kiện** trong một UC rồi chọn câu hỏi. Dòng đang xét xuất hiện cùng hai kết quả **Nếu đúng** và **Nếu sai**. Đọc theo câu hỏi, đặc biệt với dấu `!` đảo giá trị. Trong chế độ từng bước, các dòng này có nhãn **Rẽ nhánh**.
+
+Ví dụ ở UC-DV-001, hãy chọn dòng 52 của đoạn JavaScript cập nhật ghế. Giả sử bạn đã chọn A1. Nếu người khác vừa giữ A1 trên cùng chặng thì `open` bằng `false`, do đó `!open` bằng `true`. Dòng 52 bỏ dấu chọn. Nếu A1 vẫn trống, dòng 52 bỏ qua phép gán. Cả hai trường hợp đều chạy tiếp dòng 53 để cập nhật khả năng bấm vào ô ghế.
+
+Các ví dụ trong `decisions.mjs` diễn giải tình huống theo bản mã nguồn cố định. Chúng không chạy giao dịch thật.
+
 ## Theo dõi logic
 
 Mở **Hướng dẫn → Học theo tình huống** để vào thẳng một bài. Chọn nhóm của thành viên để xem số bước và mở một UC. Ví dụ bạn có thể bắt đầu với các bài sau. Các bài chỉ đọc mã và không gọi NVIDIA.

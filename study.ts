@@ -73,8 +73,39 @@
     document.querySelector('.reading')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
+  function decisionsFor(lesson: Lesson) {
+    return walkthrough(lesson).flatMap(({ file, points }, index) =>
+      points.flatMap(([line]) => {
+        const check = rowsByFile.get(file)?.get(line)?.decision;
+        return check ? [{ file, line, index, question: check.question }] : [];
+      })
+    );
+  }
+
+  byId('choose-condition').addEventListener('click', () => {
+    const { lesson } = current;
+    byId('learning-title').textContent = lesson.id + ' · Đọc điều kiện';
+    const body = byId('learning-body');
+    body.replaceChildren(element('p', '', 'Chọn một câu hỏi để mở đúng dòng code và so sánh hai kết quả.'));
+    for (const { file, line, index, question } of decisionsFor(lesson)) {
+      const jump = button('text-button condition-link', question, () => {
+        dialog.close();
+        openWalkthrough(index, line, lesson);
+        inspector.scrollTop = 0;
+        inspector.scrollIntoView({block: matchMedia('(max-width: 880px)').matches ? 'start' : 'nearest'});
+        byId('decision-question').focus({preventScroll:true});
+      });
+      jump.append(element('span','mono', filename(files[file]) + ' · dòng ' + line));
+      body.append(jump);
+    }
+    dialog.showModal();
+  });
+
   function renderLesson() {
     const { lesson } = current;
+    const count = decisionsFor(lesson).length;
+    byId('choose-condition').hidden = !count;
+    byId('choose-condition').textContent = 'Đọc điều kiện (' + count + ')';
     byId('lesson-code').textContent = lesson.id === 'Bổ sung' ? 'Ngoài checklist' : lesson.id;
     byId('lesson-title').textContent = lesson.title;
     byId('lesson-description').textContent = lesson.description;
@@ -184,6 +215,7 @@
       const point = button('walk-point', undefined, () => selectLine(line));
       point.dataset.line = String(line);
       point.append(element('span', 'mono', 'L' + line), element('span', '', title));
+      if (current.rows.get(line)?.decision) point.append(element('span','branch-tag','Rẽ nhánh'));
       return point;
     }));
   }
@@ -245,6 +277,10 @@
           if (matchMedia('(max-width: 880px)').matches) inspector.scrollIntoView({ block: 'start' });
         });
         entry.dataset.line = String(row.number);
+        if (row.decision) {
+          entry.classList.add('has-decision');
+          entry.title = row.decision.question;
+        }
         entry.tabIndex = -1;
         entry.setAttribute('aria-label', 'Dòng ' + row.number + ' ' + row.text.trim());
         entry.setAttribute('aria-pressed', 'false');
@@ -310,7 +346,16 @@
     const guidePoint = (current.guide === null ? undefined : walkthrough()[current.guide].points.find(([at]) => number === at))
       ?? walkthrough().find(item => item.file === current.fileId && item.points.some(([at]) => at === number))
         ?.points.find(([at]) => at === number);
+    byId('decision').hidden = !row.decision;
+    if (row.decision) {
+      byId('decision-question').textContent = row.decision.question;
+      byId('decision-yes').textContent = row.decision.yes;
+      byId('decision-no').textContent = row.decision.no;
+    }
     byId('line-note').textContent = guidePoint?.[2] ?? row.explanation;
+    byId('line-note').hidden = Boolean(row.decision);
+    byId('source-block').hidden = Boolean(row.decision);
+    inspector.scrollTop = 0;
     for (const point of byId('walk-lines').querySelectorAll<HTMLButtonElement>('button')) {
       point.setAttribute('aria-current', String(point.dataset.line === String(number)));
     }

@@ -53,6 +53,7 @@
         <div class="lesson-caption">
           <span id="lesson-code" class="mono"></span>
           <div class="lesson-actions">
+            <button class="text-button" id="choose-condition" type="button" hidden>Đọc điều kiện</button>
             <button class="text-button" id="start-walkthrough" type="button" hidden>Học theo từng bước →</button>
             <button class="text-button" id="show-lesson" type="button">Hồ sơ UC &amp; bài tập ↗</button>
           </div>
@@ -102,8 +103,15 @@
       <div class="section-head inspector-heading"><h2 id="inspector-title">Giải thích dòng</h2><span class="mono" id="line-badge"></span></div>
       <div class="inspector-content">
         <pre class="excerpt" id="excerpt"></pre>
+        <section id="decision" aria-labelledby="decision-question" hidden>
+          <h3 id="decision-question" tabindex="-1"></h3>
+          <dl>
+            <dt>Nếu đúng</dt><dd id="decision-yes"></dd>
+            <dt>Nếu sai</dt><dd id="decision-no"></dd>
+          </dl>
+        </section>
         <p class="line-explanation" id="line-note" aria-live="polite"></p>
-        <div class="block">
+        <div class="block" id="source-block">
           <p class="eyebrow" id="block-label">Trong luồng này</p>
           <h3 id="block-title"></h3>
           <p id="block-note"></p>
