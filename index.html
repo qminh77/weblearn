@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+  <title>Học mã nguồn · Ticket Bus</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="study.css">
+  <script src="study-data.js" defer></script>
+  <script src="study.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#code-panel">Đến vùng đọc mã</a>
+  <header class="top">
+    <div class="identity">
+      <span class="mark" aria-hidden="true">&lt;/&gt;</span>
+      <div><strong>Ticket Bus</strong><span>Phòng học mã nguồn của nhóm</span></div>
+    </div>
+    <div class="tools">
+      <button class="quiet top-button" id="show-search" type="button"><span>Tìm file hoặc code</span> <kbd id="search-shortcut">Ctrl K</kbd></button>
+      <button class="quiet top-button" id="show-guide" type="button">Hướng dẫn</button>
+    </div>
+  </header>
+  <nav class="team-strip" id="team" aria-label="Chọn thành viên"></nav>
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Nội dung học">
+      <div class="sidebar-section">
+        <h2 id="member-name">Use case</h2>
+        <p id="member-summary" class="member-summary"></p>
+        <label class="sr-only" for="filter-lessons">Lọc UC theo tên hoặc mã</label>
+        <input class="lesson-filter" id="filter-lessons" type="search" placeholder="Tìm UC trong phần này" autocomplete="off">
+        <label class="sr-only" for="filter-actor">Lọc UC theo vai trò trong hệ thống</label>
+        <select class="lesson-filter" id="filter-actor">
+          <option value="">Mọi vai trò</option>
+          <option value="guest">Khách vãng lai</option>
+          <option value="customer">Khách có tài khoản</option>
+          <option value="staff">Nhân viên</option>
+          <option value="admin">Quản trị viên</option>
+          <option value="sepay">SePay</option>
+        </select>
+        <nav id="lessons" aria-label="Chọn use case"></nav>
+      </div>
+      <div class="sidebar-section file-section">
+        <div class="section-head"><h2>File trong bài</h2><span id="file-count" class="mono"></span></div>
+        <nav id="files" aria-label="Chọn file"></nav>
+      </div>
+      <p class="version">Bản mã nguồn <strong id="revision" class="mono"></strong></p>
+    </aside>
+    <section class="reading" aria-label="Bài đọc mã nguồn">
+      <header class="lesson">
+        <div class="lesson-caption">
+          <span id="lesson-code" class="mono"></span>
+          <div class="lesson-actions">
+            <button class="text-button" id="start-walkthrough" type="button" hidden>Học theo từng bước →</button>
+            <button class="text-button" id="show-lesson" type="button">Hồ sơ UC &amp; bài tập ↗</button>
+          </div>
+        </div>
+        <h1 id="lesson-title"></h1>
+        <p id="lesson-description"></p>
+        <div class="lesson-meta" id="lesson-meta" hidden>
+          <span id="lesson-actor"></span>
+          <span id="lesson-status"></span>
+        </div>
+        <div class="flow" id="free-flow">
+          <h2>Luồng đọc</h2>
+          <div class="flow-list" id="flow"></div>
+          <p id="flow-note" class="flow-note" hidden></p>
+        </div>
+        <section class="walkthrough" id="walkthrough" aria-labelledby="walk-title" hidden>
+          <div class="walk-header">
+            <div>
+              <p class="eyebrow" id="walk-count"></p>
+              <h2 id="walk-title" tabindex="-1"></h2>
+            </div>
+            <button class="text-button" id="walk-exit" type="button">Đọc tự do</button>
+          </div>
+          <p id="walk-context"></p>
+          <div class="walk-controls">
+            <button class="quiet" id="walk-previous" type="button">← Bước trước</button>
+            <button class="quiet walk-primary" id="walk-next" type="button">Bước tiếp →</button>
+          </div>
+        </section>
+      </header>
+      <section id="code-panel" class="code-panel" aria-labelledby="file-title">
+        <header class="editor-header">
+          <div>
+            <h2 id="file-title"></h2>
+            <p id="file-path" class="mono"></p>
+          </div>
+          <div class="editor-tools">
+            <label class="jump"><span class="sr-only">Chuyển đến dòng</span><input id="jump-line" type="number" min="1" inputmode="numeric" placeholder="Số dòng"></label>
+            <button class="quiet" id="jump-button" type="button">Đến dòng</button>
+          </div>
+        </header>
+        <div class="code-area" id="code" aria-label="Mã nguồn theo dòng"></div>
+        <footer class="editor-footer"><span id="source-note"></span><span id="line-position" class="mono"></span></footer>
+      </section>
+    </section>
+    <aside class="inspector" id="inspector" aria-labelledby="inspector-title">
+      <div class="section-head inspector-heading"><h2 id="inspector-title">Giải thích dòng</h2><span class="mono" id="line-badge"></span></div>
+      <div class="inspector-content">
+        <pre class="excerpt" id="excerpt"></pre>
+        <p class="line-explanation" id="line-note" aria-live="polite"></p>
+        <div class="block">
+          <p class="eyebrow" id="block-label">Trong luồng này</p>
+          <h3 id="block-title"></h3>
+          <p id="block-note"></p>
+        </div>
+        <div id="walk-line-area" class="next-area" hidden>
+          <p class="eyebrow">Dòng đọc trong bước này</p>
+          <div class="walk-list" id="walk-lines"></div>
+        </div>
+        <div id="line-links" class="next-area" hidden><p class="eyebrow">Hàm và file liên quan</p></div>
+        <div id="next-area" class="next-area">
+          <p class="eyebrow">Đọc tiếp</p>
+          <button id="next-step" class="text-button step-link" type="button"></button>
+        </div>
+        <div class="inspector-actions">
+          <button class="quiet" id="previous-line" type="button" aria-label="Dòng trước">↑</button>
+          <button class="quiet" id="next-line" type="button" aria-label="Dòng sau">↓</button>
+          <button class="quiet" id="copy-reference" type="button">Sao chép file:dòng</button>
+          <button class="quiet" id="back-to-line" type="button">Về dòng đang đọc</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <div class="toast" id="status" role="status" hidden></div>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="dialog-head"><h2 id="search-title">Tìm file hoặc code</h2><form method="dialog"><button class="quiet" aria-label="Đóng tìm kiếm">Đóng</button></form></div>
+    <label class="sr-only" for="search">Từ khóa</label>
+    <input id="search" class="search-input" type="search" placeholder="Ví dụ seat_claims, file:payment, dòng 33" autocomplete="off" spellcheck="false">
+    <p id="search-hint" class="dialog-note"></p>
+    <ul id="search-results" class="search-results"></ul>
+  </dialog>
+  <dialog id="learning-dialog" aria-labelledby="learning-title">
+    <div class="dialog-head"><h2 id="learning-title"></h2><form method="dialog"><button class="quiet" aria-label="Đóng bài học">Đóng</button></form></div>
+    <div class="learning-body" id="learning-body"></div>
+  </dialog>
+  <noscript>Trang học cần bật JavaScript để chọn file và đọc giải thích từng dòng.</noscript>
+</body>
+</html>

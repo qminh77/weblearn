@@ -1,0 +1,13 @@
+{
+  "name": "ticket-bus-study",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && node build-web.mjs",
+    "refresh-content": "node build.mjs"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}
