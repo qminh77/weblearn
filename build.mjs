@@ -6,6 +6,7 @@ import { files, lessons } from './curriculum.mjs';
 import { specific, links } from './annotations.mjs';
 import { seatWalkthrough } from './seat-walkthrough.mjs';
 import { addGuides } from './logic.mjs';
+import { includeSources, completeGuides } from './guides.mjs';
 import { loadTeam } from './team.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -121,6 +122,7 @@ function sourceRanges(scope, max) {
   });
 }
 
+includeSources(files);
 const mappedFiles = Object.fromEntries(Object.entries(files).map(([id, file]) => {
   const source = read(file.path).split('\n');
   const ranges = sourceRanges(file.scope, source.length);
@@ -142,6 +144,7 @@ const mappedFiles = Object.fromEntries(Object.entries(files).map(([id, file]) =>
   return [id, { ...file, groups, links: links[id] ?? {}, total: source.length }];
 }));
 
+completeGuides(lessons, mappedFiles, guides);
 for (const lesson of lessons) {
   lesson.criteria = lesson.dossier?.criteria ?? [];
   for (const [, fileId, line] of lesson.steps) {
@@ -167,8 +170,11 @@ for (const [fileId, byLine] of Object.entries(links)) {
 for (const [uc, guide] of Object.entries(guides)) for (const step of guide) {
   const included = lessons.find(lesson => lesson.id === uc).files.includes(step.file);
   const lines = mappedFiles[step.file]?.groups.flat();
-  if (!included || step.points.some(([line]) => !lines?.some((row) => row.number === line))) {
-    throw new Error('Bước của bài trỏ ngoài phần mã nguồn: ' + step.title);
+  if (!included || !step.context || !step.points.length ||
+      new Set(step.points.map(([line]) => line)).size !== step.points.length ||
+      step.points.some(([line, label, explanation]) => !label || !explanation ||
+        !lines?.some((row) => row.number === line && row.text.trim()))) {
+    throw new Error('Bước không hợp lệ: ' + uc + ' · ' + step.file + ' · ' + step.title);
   }
 }
 const payload = { revision: revision.slice(0, 7), files: mappedFiles, lessons, guides, members };

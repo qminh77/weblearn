@@ -165,6 +165,7 @@
   function renderWalkthrough() {
     const { lesson, guide } = current;
     const step = guide === null ? undefined : walkthrough()[guide];
+    byId('start-walkthrough').textContent = 'Học theo từng bước (' + walkthrough(lesson).length + ') →';
     byId('start-walkthrough').hidden = !walkthrough(lesson).length || !!step;
     byId('free-flow').hidden = !!step;
     byId('walkthrough').hidden = !step;
@@ -267,7 +268,10 @@
     const matching = current.lesson.steps.map((step, index) => ({ id: step[1], line: step[2], index }))
       .filter((step) => step.id === current.fileId);
     const point = walkthrough().findIndex(step => step.file === current.fileId && step.points.some(([line]) => line === cursor));
-    if (point >= 0 && current.lesson.id !== 'UC-DV-001') return point;
+    if (current.lesson.id !== 'UC-DV-001') {
+      if (current.guide !== null && walkthrough()[current.guide].points.some(([line]) => line === cursor)) return current.guide;
+      if (point >= 0) return point;
+    }
     matching.sort((a, b) => a.line - b.line);
     return (matching.findLast(step => step.line <= cursor) ?? matching[0])?.index ?? -1;
   }
@@ -303,7 +307,9 @@
     byId('line-badge').textContent = 'Dòng ' + number;
     byId('line-position').textContent = 'L' + number + ' / ' + file.total;
     byId('excerpt').textContent = row.text.trim() || '(dòng trống)';
-    const guidePoint = current.guide === null ? undefined : walkthrough()[current.guide].points.find(([at]) => number === at);
+    const guidePoint = (current.guide === null ? undefined : walkthrough()[current.guide].points.find(([at]) => number === at))
+      ?? walkthrough().find(item => item.file === current.fileId && item.points.some(([at]) => at === number))
+        ?.points.find(([at]) => at === number);
     byId('line-note').textContent = guidePoint?.[2] ?? row.explanation;
     for (const point of byId('walk-lines').querySelectorAll<HTMLButtonElement>('button')) {
       point.setAttribute('aria-current', String(point.dataset.line === String(number)));
@@ -485,16 +491,23 @@
     };
     if (guide) {
       heading.textContent = 'Cách đọc trong phòng học';
-      body.append(element('h3', '', 'Học theo tình huống'));
-      for (const lesson of lessons.filter(item => guides[item.id])) {
-        const jump = button('text-button', lesson.id + ' · ' + lesson.title + ' →', () => {
-          dialog.close();
-          openWalkthrough(0, undefined, lesson);
-          byId('walk-title').focus();
-        });
-        const paragraph = element('p', '');
-        paragraph.append(jump);
-        body.append(paragraph);
+      body.append(element('h3', '', 'Học theo tình huống · ' + Object.keys(guides).length + ' UC'));
+      for (const member of members) {
+        const group = element('details', 'guide-group');
+        group.open = member.id === lesson.member;
+        const cases = lessons.filter(item => item.member === member.id && guides[item.id]);
+        group.append(element('summary', '', member.name + ' · ' + member.domain + ' · ' + cases.length + ' UC'));
+        for (const item of cases) {
+          const jump = button('text-button', item.id + ' · ' + item.title, () => {
+            dialog.close();
+            openWalkthrough(0, undefined, item);
+            byId('walk-title').focus();
+          });
+          jump.append(element('span', '', walkthrough(item).length + ' bước →'));
+          if (item.id === lesson.id) jump.setAttribute('aria-current', 'true');
+          group.append(jump);
+        }
+        body.append(group);
       }
       body.append(
         list(['Chọn một UC ở cột trái. Đọc các mốc trong Luồng đọc để biết thứ tự gọi qua các lớp.',
@@ -511,8 +524,8 @@
         if (dossier.status.startsWith('Ngoài')) body.append(element('p', 'dossier-scope', dossier.status));
         for (const [label, value] of [
           ['Vai trò và quyền', dossier.actor], ['Tiền điều kiện', dossier.precondition],
-          ['Bắt đầu khi', dossier.trigger], ['Dữ liệu vào và ra', dossier.input],
-          ['Kết quả', dossier.outcome], ['Phạm vi', dossier.scope], ['Quy tắc liên quan', dossier.rule],
+          [dossier.status.startsWith('Ngoài') ? 'Thao tác đề xuất' : 'Bắt đầu khi', dossier.trigger], ['Dữ liệu vào và ra', dossier.input],
+          [dossier.status.startsWith('Ngoài') ? 'Kết quả đề xuất' : 'Kết quả', dossier.outcome], ['Phạm vi', dossier.scope], ['Quy tắc liên quan', dossier.rule],
         ]) {
           if (value) body.append(element('h3', '', label), element('p', '', value));
         }

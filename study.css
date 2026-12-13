@@ -310,3 +310,9 @@ dialog::backdrop { background: #22312ba8; }
   margin-top: 8px; padding: 6px 9px; border-left: 2px solid #967447;
   background: #f5eee1; color: #654a17; font-weight: 650;
 }
+
+.learning-body .guide-group { padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.guide-group summary { padding: 8px 0; }
+.guide-group button { display: flex; width: 100%; justify-content: space-between; gap: 10px; padding: 8px 4px; line-height: 1.5; }
+.guide-group button[aria-current] { background: #edf4f2; }
+.guide-group button span { flex: none; color: var(--muted); font-weight: 500; }

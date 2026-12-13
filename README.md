@@ -7,12 +7,25 @@ Phòng học TypeScript cho năm thành viên, gồm 129 hồ sơ UC thuộc che
 - Chọn Minh, Khôi, Khang, Duy hoặc Khoa ở thanh thành viên. Ô tìm UC lọc theo mã, tên hoặc nhóm nhiệm vụ của người đang chọn.
 - **Hồ sơ UC & bài tập** mở mục tiêu, tác nhân, điều kiện, luồng nghiệp vụ, ngoại lệ, kết quả và tiêu chí. UC-VH-004 và UC-VH-005 được ghi theo phạm vi Q-16.
 - Chọn một mốc trong **Luồng đọc**, hoặc bấm file và số dòng để xem giải thích bên phải. Các trích đoạn giữ số dòng gốc. Dòng trọng tâm có ghi chú riêng; các dòng hỗ trợ đi kèm giải thích cú pháp và ngữ cảnh.
-- Trong **UC-DV-001**, bấm **Học theo từng bước** để lần từ nút Chọn ghế, đến cách model lấy trạng thái theo chặng, về lại JSON polling và kiểm thử trình duyệt.
+- Mỗi UC đều có nút **Học theo từng bước**. Chọn dòng được đánh dấu để đọc lý do xử lý, sau đó bấm **Bước tiếp**. Ở bước cuối, chọn **Tự kiểm tra** để xem câu hỏi và mở đáp án.
+- Với UC-VH-004 và UC-VH-005, đối chiếu yêu cầu đề xuất với các route thật và luồng hủy được hỗ trợ. Hai bài này không giả định có chức năng sửa hoặc xóa trực tiếp.
+
+| Thành viên | Phần học | UC | Bước |
+| --- | --- | ---: | ---: |
+| Minh | Đặt vé | 7 | 65 |
+| Khôi | Tài khoản | 17 | 135 |
+| Khang | Danh mục | 64 | 558 |
+| Duy | Lịch chuyến | 21 | 132 |
+| Khoa | Vận hành và trợ lý | 20 | 140 |
+| **Tổng** | | **129** | **1.030** |
 
 ## Theo dõi logic
 
-Mở **Hướng dẫn → Học theo tình huống** để vào thẳng một bài. Mỗi bước có dòng trọng tâm, dữ liệu đầu vào và kết quả cần dự đoán. Các bài chỉ đọc mã và không gọi NVIDIA.
+Mở **Hướng dẫn → Học theo tình huống** để vào thẳng một bài. Chọn nhóm của thành viên để xem số bước và mở một UC. Ví dụ bạn có thể bắt đầu với các bài sau. Các bài chỉ đọc mã và không gọi NVIDIA.
 
+- Minh · UC-DV-001 theo nút Chọn ghế tới phép kiểm tra chặng giao nhau và cập nhật ghế trên trình duyệt.
+- Khang · UC-DM-056 theo cách chuyển phần trăm hoàn tiền thành điểm cơ bản.
+- Duy · UC-LC-019 theo bộ lọc giá và ghế còn trống trước khi phân trang.
 - Khôi · UC-TK-014 so sánh khách tự đăng ký, admin tạo nhân viên và khởi tạo admin lần đầu.
 - Khoa · UC-VH-018 theo câu hỏi tìm chuyến, bộ lọc cũ, điểm chưa phục vụ và số ghế.
 - Khoa · UC-VH-019 theo mã đặt chỗ, email gửi sau, phiên khách và quyền xem vé.
@@ -41,4 +54,4 @@ Các tab thành viên là bộ lọc học tập. File `study-data.js` chứa m�
 
 ## Cập nhật nội dung
 
-Dùng `npm run refresh-content` khi thư mục repo Ticket Bus nằm cạnh phòng học dưới tên `project`. Có thể chỉ định thư mục repo bằng `node build.mjs "/đường/dẫn/project"`. Script đọc một commit cố định, vì mốc file/dòng trong `curriculum.mjs`, `team.mjs`, `annotations.mjs` và `seat-walkthrough.mjs` cần được đối chiếu trước khi đổi commit.
+Dùng `npm run refresh-content` khi thư mục repo Ticket Bus nằm cạnh phòng học dưới tên `project`. Có thể chỉ định thư mục repo bằng `node build.mjs "/đường/dẫn/project"`. Script đọc một commit cố định, vì mốc file/dòng trong `curriculum.mjs`, `team.mjs`, `annotations.mjs`, `seat-walkthrough.mjs`, `logic.mjs`, `guides.mjs` và các file `*-guides.mjs` cần được đối chiếu trước khi đổi commit.
