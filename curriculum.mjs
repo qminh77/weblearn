@@ -129,43 +129,6 @@ file('trip-entry', 'src/controllers/trips/trip-search.controller.js', 'Controlle
 140|Dữ liệu chọn điểm|Đổi danh sách điểm dừng thành các lựa chọn hợp lệ cho dropdown và ghi nhận mục hiện tại.
 146|Link sang booking|Render trang chi tiết và chỉ tạo seatHref khi có ghế và vai trò cho phép. Chặng được truyền tiếp trong query.
 `, '122-154');
-file('sql-actions', 'supabase/migrations/20261126000500_booking_actions.sql', 'PostgreSQL', 'Hủy đúng trạng thái pending và xác định trạng thái ghế theo chặng.', `
-1|Điểm vào hủy pending|Khóa hàng chuyến dùng cùng cơ chế với thao tác thanh toán, rồi kiểm tra lại booking.
-10|Từ chối hủy nhầm trạng thái|Không tìm được trả mã lỗi; sau khi khóa booking, nếu đã paid thì chặn hủy kiểu pending.
-17|Chuyển sang thao tác hủy|Gọi hàm hủy chung sau khi đã bảo đảm booking không paid. Giới hạn quyền chạy hàm.
-23|Tìm ghế đang có người chiếm|seat_claims trả ID ghế và trạng thái. Hàm nhận chuyến, vị trí đón/trả và mốc thời gian để so hạn.
-27|Gom trạng thái từng ghế|Ghép booking với booking_seats. Có bất kỳ đơn paid nào khớp thì sold, các kết quả còn lại là held.
-30|Chuyến và thời hạn|Chỉ xét cùng chuyến, trạng thái paid hoặc pending với held_at còn trong thời gian giữ.
-33|Giao hai đoạn|Hai đầu mút được so bằng dấu nhỏ hơn. Chạm nhau tại cùng điểm dừng vẫn cho phép người khác đặt chặng kế.
-35|Quyền chạy truy vấn|Kết thúc định nghĩa SQL, thu hồi quyền public và cấp quyền đúng vai trò app.
-39|Danh sách ID đã chiếm|occupied_seats chuyển tiếp cùng logic từ seat_claims, lấy riêng ID cho xác nhận giữ ghế.
-`);
-file('ops', 'supabase/migrations/20261126000200_bus_operations.sql', 'PostgreSQL', 'Các thao tác cốt lõi ở CSDL giữ ghế, hết hạn, thanh toán và hủy vé.', `
-1|Thời hạn giữ ghế|Định nghĩa thời lượng dùng chung để trạng thái, thanh toán và đọc ghế cùng tính một kiểu.
-8|Mức cô lập giao dịch|Yêu cầu read committed để thao tác sau khóa nhìn được dữ liệu vừa commit.
-162|Thay đổi trạng thái chuyến|Đoạn phối hợp vận hành. Xác thực vai trò, khóa chuyến và bảo vệ quy tắc chuyển trạng thái.
-206|Hủy chuyến đang bán|Đọc nhánh hủy và theo dõi thao tác xử lý booking bị ảnh hưởng, phiếu hủy và khoản hoàn cho đơn đã trả.
-250|Bản đầu truy vấn ghế|Migration sau thay nội dung occupied_seats bằng lời gọi seat_claims. Điều kiện giao chặng và thời hạn vẫn cho biết quy tắc gốc.
-262|Chặng công khai|View ghép hai điểm dừng cùng chuyến theo thứ tự, lọc khả năng đón/trả, giờ và trạng thái mở bán; ưu tiên giá theo chặng.
-276|Tham số giữ chỗ|Hàm SQL nhận chặng, khách, hành khách, mã yêu cầu và mã ưu đãi để xử lý ghi trong một transaction của caller.
-282|Biến trong hàm giữ chỗ|Mỗi biến giữ dữ liệu đối chiếu cho chuyến, thời gian, số ghế và giá; giúp phân biệt giá gốc với số giảm.
-298|Khóa hàng chuyến|FOR UPDATE tuần tự hóa thao tác ghi trên cùng chuyến; kiểm tra mã request và tình trạng đã xử lý.
-303|Gửi lại một yêu cầu|Khớp dữ liệu booking và tập hành khách đã lưu trước khi trả mã cũ. Mã cũ mà nội dung khác bị từ chối.
-322|Kiểm tra chuyến và khách|Chốt thời gian sau khi lấy khóa, xác nhận chuyến còn mở bán và tài khoản nếu có đúng vai trò.
-330|Kiểm tra chặng và ghế|Đọc đúng chặng, giá và giờ đón. Đối chiếu layout, kiểm tra ghế trùng trong payload và ghế đã bị chiếm.
-350|Tính giá và xác minh ưu đãi|Nhân số ghế với giá chặng, kiểm tra điều kiện có hiệu lực và phạm vi tuyến trước khi tính số giảm.
-370|So hạn và ghi đặt chỗ|Kiểm tra giờ khởi hành và giờ đón sau khi lấy khóa. Ghi booking, hành khách theo ghế và ưu đãi đã chốt.
-388|Worker đánh dấu hết hạn|Tìm các đơn pending đã quá hạn theo batch và đánh dấu cho những đơn còn phù hợp sau khi lấy khóa.
-412|Tổng của một booking|Gom tiền ghế, giá trị giảm và tổng còn phải trả từ các bảng nghiệp vụ.
-421|Tạo yêu cầu thanh toán|Khóa theo chuyến và booking, giữ nguyên lần thanh toán đã tạo cho cùng mã, kiểm tra hạn và lấy số tiền từ dữ liệu đã lưu.
-453|Hoàn tất thanh toán|Khóa chuyến và payment/booking, kiểm tra trạng thái và số tiền trước khi ghi nhận kết quả.
-472|Thời hạn và phát hành|Kiểm tra điều kiện còn giữ ghế tại thời điểm xử lý. Khi thành công, ghi đã trả và tạo vé cùng việc gửi thư trong transaction.
-493|Bắt đầu hủy booking|Khóa chuyến và booking, xử lý trạng thái đã hủy/hết hạn và tách nhánh chưa trả với đã trả.
-515|Điều kiện và khoản hoàn|Vé đã trả đi qua ngưỡng 24 giờ, điều kiện chưa soát vé và quy tắc áp dụng trước khi ghi huỷ và tạo khoản phải hoàn.
-539|Ghi nhận hoàn|Khóa hồ sơ hoàn, xử lý lần ghi trước và ngăn ghi nhiều lần thành công. Là phần bàn giao vận hành.
-590|Hàm sơ đồ mức boolean|API SQL này ghép layout với occupied_seats và trả available. Màn hình web đọc seat_claims qua bookingSeats để phân biệt held và sold.
-602|Xem trạng thái tức thời|View suy ra expired từ held_at và giờ DB kể cả trước khi worker kịp cập nhật hàng.
-`, '1-17,162-248,250-559,590-608');
 file('pay-controller', 'src/controllers/payments/payments.controller.js', 'Controller', 'Xử lý HTTP checkout, thanh toán giả lập, polling và webhook SePay.', `
 1|Phụ thuộc thanh toán|Controller dùng model đọc trạng thái và service điều phối yêu cầu. Helper bảo mật xác thực webhook thô.
 8|Tạo controller thanh toán|Các action dùng booking đã được cấp quyền từ middleware. Hàm render dựng ngữ cảnh thanh toán.
@@ -230,6 +193,7 @@ file('access', 'src/security/booking-access.js', 'Bảo mật', 'Cấp quyền t
 8|Cấu hình cookie|Tùy HTTPS mà chọn tên/secure, lấy hạn quyền và ký theo bối cảnh, booking và mốc hết hạn.
 14|Cấp quyền xem booking|Cookie lưu mốc hết hạn và chữ ký. Path giới hạn ở booking đã biết, HttpOnly giới hạn truy cập từ JavaScript.
 21|Kiểm tra quyền|Yêu cầu nonce đúng, cookie đúng định dạng, còn hạn và chữ ký xác thực trên cùng mã booking.
+31|Nối hai lượt hỏi|Cookie tạm giữ mã để chờ email. Quyền xem đơn chỉ được cấp sau bước kiểm tra.
 `);
 file('cancel-controller', 'src/controllers/bookings/cancellations.controller.js', 'Controller', 'Hai đường hủy dùng chung form, phân biệt trạng thái pending và paid.', `
 1|Các phụ thuộc của trang hủy|Đọc quote và gọi thao tác hủy qua service; định dạng ngày, tiền và tỉ lệ để render.
@@ -315,17 +279,6 @@ file('refund-view', 'views/partials/bookings/refund.hbs', 'Giao diện', 'Hiển
 file('return-view', 'views/partials/bookings/return-leg.hbs', 'Giao diện', 'Đưa khách từ chi tiết đơn chiều đi sang tìm chiều về.', `
 1|Khối chiều về|Dựng form hoặc hành động tìm lại theo điểm đã đảo và ngày về. Dữ liệu do booking controller chuẩn bị.
 `);
-file('round', 'supabase/migrations/20261207000100_round_trip.sql', 'PostgreSQL', 'Hai booking độc lập với ràng buộc liên kết chiều về.', `
-1|Thêm quan hệ khứ hồi|return_of trỏ chiều về vào chiều đi; ràng buộc cấm tự liên kết và giới hạn một chiều về.
-8|Hàm liên kết booking|Đọc và khóa các booking liên quan. Kiểm tra chủ sở hữu/email, tư cách booking chiều đi và mốc thời gian.
-`);
-file('ledger', 'supabase/migrations/20261212000100_sepay_transfers.sql', 'PostgreSQL', 'Sổ webhook tiền vào có khóa theo chế độ và ID sự kiện.', `
-1|Mô hình giao dịch SePay đến|Các cột lưu mode, ID sự kiện, thời gian, tiền, mã, tham chiếu, booking và outcome.
-13|Ràng buộc và truy vấn đối soát|Khóa/điều kiện ngăn ghi trùng và chỉ mục hỗ trợ lấy các dòng cần xem với thứ tự mới trước.
-`);
-file('ledger-update', 'supabase/migrations/20261212000200_sepay_reconcile_outcome.sql', 'PostgreSQL', 'Cấp quyền tối thiểu cho nhánh đánh giá lại webhook.', `
-1|Quyền cập nhật outcome|Chỉ cấp vai trò ứng dụng quyền cập nhật cột outcome để chốt kết quả đối soát đã lưu.
-`);
 file('jobs', 'src/jobs.js', 'Worker', 'Điểm lắp worker giữ ghế hết hạn, gửi vé và hoàn demo.', `
 1|Các công việc nền|Nhập worker theo miền nghiệp vụ rồi khởi động bằng cùng cấu hình và database.
 6|Khởi động và dọn|Kích hoạt hết hạn giữ ghế, hoàn demo, gửi email và dọn dữ liệu xác thực.
@@ -334,19 +287,6 @@ file('jobs', 'src/jobs.js', 'Worker', 'Điểm lắp worker giữ ghế hết h�
 file('ticket-mail', 'src/services/tickets/ticket-mail.js', 'Worker', 'Điểm bàn giao từ booking đã trả sang gửi email vé của Khoa.', `
 34|Đọc hàng chờ vé|Worker lấy việc gửi trong transaction, đọc booking đã trả và danh sách vé, cập nhật kết quả gửi tương ứng.
 `, '34-46');
-file('schema', 'supabase/migrations/20261126000100_init_bus.sql', 'PostgreSQL', 'Các bảng phục vụ trực tiếp bài đọc đặt chỗ và thanh toán.', `
-70|Sơ đồ và tọa độ ghế|Layout chứa các ghế với mã và tọa độ tầng/hàng/cột. Xe chọn một layout.
-124|Quy tắc hoàn vé|Mức hoàn được gắn với một phiên bản chính sách để áp dụng lại nhất quán cho chuyến.
-128|Khuyến mãi và điều kiện|Tách dữ liệu quảng bá khỏi mức giảm, điều kiện phạm vi tuyến và thời gian.
-188|Bảng booking|Mỗi đơn thuộc một chuyến và một chặng, có liên hệ, trạng thái và mã yêu cầu.
-205|Từng ghế trong booking|Nối số ghế và tên hành khách với booking và giá lưu.
-212|Số giảm đã chốt|Nối booking với ưu đãi đã áp dụng và giá trị tiền giảm.
-217|Lần thanh toán|Liên kết attempt với booking, số tiền, trạng thái và thời điểm xử lý.
-227|Vé theo ghế đặt chỗ|Từng vé tham chiếu một ghế đã đặt. Sau thanh toán đây là cầu nối sang phần của Khoa.
-237|Hủy và hoàn|Lưu quyết định hủy, số phải hoàn và các lần thực hiện. Tách yêu cầu hoàn khỏi việc đã chuyển tiền.
-257|Hàng chờ gửi vé|Lưu việc gửi, trạng thái và lần thử để worker xử lý sau khi thanh toán.
-286|Chỉ mục và ràng buộc|Hỗ trợ truy vấn theo chủ, chuyến và thời hạn; các chỉ mục unique có điều kiện giới hạn số giao dịch thành công.
-`, '70-89,124-149,188-231,237-267,286-301');
 file('tests-book', 'test/bookings.test.js', 'Kiểm thử', 'Bằng chứng chạy HTTP thật với database riêng cho chọn ghế, ưu đãi, giữ, tra cứu và hủy.', `
 1|Dựng ca thử HTTP|Dùng Node test, client độc lập và hàm đọc form ẩn để gửi lại đúng trình tự giao diện.
 25|Chuẩn bị dữ liệu|Tạo máy chủ test, lấy chuyến/ghế seed và dựng các client riêng cho khách, khách khác và người quan sát.
@@ -395,11 +335,12 @@ file('tests-sim', 'test/simulator.test.js', 'Kiểm thử', 'Chế độ giả l
 18|Mở checkout|Duyệt hai chế độ có/không simulator. Kiểm tra form, giữ booking và lấy trang thanh toán.
 36|Thao tác và đối chiếu vé|Thử cả trường hợp bị cấm và cho phép. Khi demo chạy, kiểm tra paid, đúng số vé và thao tác lặp không tạo thêm payment.
 `);
-file('tests-ui', 'test/acceptance/demo.test.js', 'Kiểm thử', 'Xác nhận cập nhật sơ đồ thật trên trình duyệt qua một chu kỳ giữ và trả ghế.', `
+file('tests-ui', 'test/acceptance/demo.test.js', 'Kiểm thử', 'Kiểm tra đăng nhập theo vai trò và sơ đồ ghế trên trình duyệt.', `
+180|So sánh admin và staff|Admin đầu tiên kích hoạt bằng OTP. Nhân viên do admin tạo dùng mật khẩu ban đầu để đăng nhập ngay.
 315|Ghi nhận trình duyệt hiện tại|Lấy thời điểm khởi tạo trang và ID một ghế mở để so DOM trước/sau.
 319|Người khác giữ rồi hủy|Một client độc lập giữ ghế. Trình duyệt đợi đúng ghế bị khóa, sau đó đợi mở lại khi booking bị hủy.
 325|Kiểm tra vẫn cùng trang|So performance.timeOrigin và thực hiện chọn ghế, gửi form bước tiếp theo qua trình duyệt.
-`, '315-330');
+`, '180-192,315-330');
 
 export const lessons = [
   {
@@ -410,25 +351,25 @@ export const lessons = [
       ['Từ chuyến sang chọn ghế','trip-entry',151,'Chuyến truyền ID cùng vị trí đón và trả vào link.'],
       ['Nhận chặng và dựng trang','routes',24,'GET mở HTML, GET /trang-thai trả JSON. Hai route dùng cùng bộ kiểm tra chặng.'],
       ['Ghép ghế và trạng thái','book-model',14,'Layout cho biết có ghế nào; dữ liệu chiếm chỗ quyết định trạng thái trên chặng.'],
-      ['Tính giao của hai chặng','sql-actions',33,'So sánh hai đầu mút bằng dấu nhỏ hơn.'],
+      ['Kiểm tra hai chặng liền kề','tests-book',191,'Cùng một ghế đã bán từ 1 đến 2 vẫn trống từ 2 đến 3. Hai chặng chỉ chạm nhau ở điểm trả.'],
       ['Đổi trạng thái trên trang','seat-js',49,'Polling cập nhật checkbox theo ID ghế.'],
       ['Kiểm chứng trên trình duyệt','tests-ui',319,'Giữ ghế ở một client, quan sát client khác cập nhật mà không tải trang.'],
     ],
-    files: ['trip-entry','routes','validate','booking','book-model','sql-actions','ops','seat-plan','seat-view','seat-part','seat-js','book-service','tests-book','tests-ui'],
+    files: ['trip-entry','routes','validate','booking','book-model','seat-plan','seat-view','seat-part','seat-js','book-service','tests-book','tests-ui'],
   },
   {
     id: 'UC-DV-002', title: 'Tạo đặt chỗ và giữ ghế', nav: 'Tạo đặt chỗ', description: 'Đi từ form hành khách tới booking pending, chữ ký giá, transaction và cách trả ghế sau 10 phút.',
     check: ['Tìm được request bắt đầu ghi booking.', 'Giải thích kiểm tra đồng thời và gửi lại cùng mã yêu cầu.', 'Phân biệt tạo booking, thời hạn đọc tức thời và tác vụ hết hạn.'],
     practice: ['Hai khách bấm xác nhận cùng ghế, cùng chặng. Đoạn nào ngăn bán trùng?', 'Hàm hold_booking khóa hàng chuyến, sau đó kiểm tra occupied_seats bên trong transaction trước khi ghi.'],
-    steps: [['Nhập thông tin','contact-view',13,'Mỗi ghế có một mục tên hành khách.'],['Gửi bản xem lại','review-view',32,'Form chứa giá đã ký và requestId.'],['Xác nhận và gán chủ','booking',145,'Lấy danh tính từ phiên, hợp thức hóa payload rồi gọi service.'],['Mở transaction','book-service',72,'Ghi booking và kiểm tra lại giá trong cùng transaction.'],['Khóa chuyến và giữ ghế','ops',298,'Tuần tự hóa ghi trên cùng chuyến và so tập ghế đã chiếm.'],['Đánh dấu hết hạn','expiry',5,'Worker gọi SQL dọn booking pending theo batch.'],['Kiểm chứng hai yêu cầu','tests-book',107,'Kiểm tra chỉ một bên giữ được cùng ghế.']],
-    files: ['routes','booking','validate','book-service','book-model','contact-view','review-view','detail-view','ops','schema','sql-actions','expiry','jobs','access','tests-book'],
+    steps: [['Nhập thông tin','contact-view',13,'Mỗi ghế có một mục tên hành khách.'],['Gửi bản xem lại','review-view',32,'Form chứa giá đã ký và requestId.'],['Xác nhận và gán chủ','booking',145,'Lấy danh tính từ phiên, hợp thức hóa payload rồi gọi service.'],['Mở transaction','book-service',72,'Ghi booking và kiểm tra lại giá trong cùng transaction.'],['Khóa chuyến và giữ ghế','book-model',43,'Tuần tự hóa ghi trên cùng chuyến và so tập ghế đã chiếm.'],['Đánh dấu hết hạn','expiry',5,'Worker gọi SQL dọn booking pending theo batch.'],['Kiểm chứng hai yêu cầu','tests-book',107,'Kiểm tra chỉ một bên giữ được cùng ghế.']],
+    files: ['routes','booking','validate','book-service','book-model','contact-view','review-view','detail-view','expiry','jobs','access','tests-book'],
   },
   {
     id: 'UC-DV-003', title: 'Thanh toán VietQR và SePay', nav: 'Thanh toán SePay', description: 'Lần từ booking pending đến mã chuyển khoản, webhook được xác thực, ghi paid và bàn giao gửi email vé.',
     check: ['Phân biệt booking ID, payment attempt và ID giao dịch ngân hàng.', 'Đọc được vì sao webhook HTTP 200 vẫn có thể là wrong_amount.', 'Tìm được khóa chống ghi trùng và điều kiện kiểm tra giờ.'],
     practice: ['Webhook báo 200 OK nhưng đơn vẫn pending. Đọc kết quả ở đâu?', 'Đọc outcome trong sổ bus.sepay_transfers. Controller trả 200 khi tiếp nhận hợp lệ; chỉ accepted mới xác nhận thanh toán thành công.'],
-    steps: [['Tạo yêu cầu theo booking','pay-controller',27,'Booking phải còn khả năng trả; số tiền lấy từ dữ liệu đã lưu.'],['Tạo mã và QR','pay-service',23,'Mã chuyển khoản chứa ID payment dưới dạng base36.'],['Nhận raw webhook','app',81,'Route đứng trước JSON parser để bảo toàn dữ liệu ký.'],['Xác minh chữ ký và thời gian','sepay',9,'Xác minh thông báo đến trước khi đưa vào đối soát.'],['Đối soát và chống trùng','pay-service',70,'Khóa event rồi khóa payment, kiểm tiền và cửa sổ thời gian.'],['Chốt paid và tạo vé','ops',453,'Một thao tác SQL ghi trạng thái, phát hành vé và tạo việc gửi.'],['Bàn giao gửi vé','ticket-mail',34,'Worker đọc hàng chờ dùng chung với phần Khoa.'],['Kiểm thử tình huống thời gian','tests-pay',386,'Dự đoán kết quả khi giờ ngân hàng đi trước giờ giữ booking.']],
-    files: ['routes','booking','app','pay-controller','pay-service','pay-model','sepay','pay-js','checkout','ops','schema','ledger','ledger-update','ticket-mail','jobs','tests-pay','tests-sim'],
+    steps: [['Tạo yêu cầu theo booking','pay-controller',27,'Booking phải còn khả năng trả; số tiền lấy từ dữ liệu đã lưu.'],['Tạo mã và QR','pay-service',23,'Mã chuyển khoản chứa ID payment dưới dạng base36.'],['Nhận raw webhook','app',81,'Route đứng trước JSON parser để bảo toàn dữ liệu ký.'],['Xác minh chữ ký và thời gian','sepay',9,'Xác minh thông báo đến trước khi đưa vào đối soát.'],['Đối soát và chống trùng','pay-service',70,'Khóa event rồi khóa payment, kiểm tiền và cửa sổ thời gian.'],['Chốt paid và tạo vé','pay-service',66,'Một thao tác SQL ghi trạng thái, phát hành vé và tạo việc gửi.'],['Bàn giao gửi vé','ticket-mail',34,'Worker đọc hàng chờ dùng chung với phần Khoa.'],['Kiểm thử tình huống thời gian','tests-pay',386,'Dự đoán kết quả khi giờ ngân hàng đi trước giờ giữ booking.']],
+    files: ['routes','booking','app','pay-controller','pay-service','pay-model','sepay','pay-js','checkout','ticket-mail','jobs','tests-pay','tests-sim'],
   },
   {
     id: 'UC-DV-004', title: 'Tra cứu bằng mã và email', nav: 'Tra cứu đặt chỗ', description: 'Theo form tra cứu, xác minh email liên hệ và quyền xem riêng cho một booking.',
@@ -441,29 +382,29 @@ export const lessons = [
     id: 'UC-DV-005', title: 'Hủy đặt chỗ chưa thanh toán', nav: 'Hủy đơn đang chờ', description: 'Lần theo hủy pending và quan sát ghế mở lại kể cả khi yêu cầu hủy được gửi nhiều lần.',
     check: ['Đọc được chỗ bắt buộc khách xác nhận.', 'Tìm được khóa phối hợp giữa thanh toán và hủy pending.', 'Giải thích tại sao đơn đã hủy không còn chặn ghế.'],
     practice: ['Khách mở form hủy, nhưng thanh toán thắng ngay trước khi khách gửi. Điều gì xảy ra?', 'SQL khóa hàng, đọc lại booking và chặn hủy pending nếu booking đã paid. Khách phải dùng chính sách hủy vé đã thanh toán.'],
-    steps: [['Route hủy pending','routes',31,'Kiểm tra quyền trước khi dựng form hoặc nhận xác nhận.'],['Nhận xác nhận','cancel-controller',33,'Xử lý form, gửi lại và thay đổi trạng thái.'],['Chọn hành động SQL','cancel-service',17,'Gọi đúng hàm pending hoặc paid.'],['Khóa và đọc lại trạng thái','sql-actions',2,'Dùng cùng trật tự khóa với đường thanh toán.'],['Xem ghế mở lại','tests-book',148,'Hủy xong, JSON trả available cho đúng chặng.']],
-    files: ['routes','cancel-controller','cancel-service','book-model','cancel-view','access','sql-actions','ops','tests-book','tests-ui'],
+    steps: [['Route hủy pending','routes',31,'Kiểm tra quyền trước khi dựng form hoặc nhận xác nhận.'],['Nhận xác nhận','cancel-controller',33,'Xử lý form, gửi lại và thay đổi trạng thái.'],['Chọn hành động SQL','cancel-service',17,'Gọi đúng hàm pending hoặc paid.'],['Chọn hàm theo trạng thái','cancel-service',18,'Khi paid là false, action nhận hàm cancelPendingBooking.'],['Xem ghế mở lại','tests-book',148,'Hủy xong, JSON trả available cho đúng chặng.']],
+    files: ['routes','cancel-controller','cancel-service','book-model','cancel-view','access','tests-book','tests-ui'],
   },
   {
     id: 'UC-DV-006', title: 'Hủy vé đã thanh toán', nav: 'Hủy vé và hoàn tiền', description: 'Đọc điều kiện hủy, số tiền hoàn theo chính sách và điểm bàn giao quản trị ghi nhận hoàn.',
     check: ['Theo được ngưỡng ít nhất 24 giờ và điều kiện vé chưa soát.', 'Tính được tiền hoàn từ basis points.', 'Phân biệt khoản phải hoàn với đã chuyển hoàn.'],
     practice: ['Đã trả 200.000 ₫, tỷ lệ hoàn 7.500 điểm cơ bản. Khách nhận lại bao nhiêu?', '150.000 ₫. Số phải hoàn bằng 200.000 × 7.500 / 10.000, phần phí là 50.000 ₫.'],
-    steps: [['Route hủy vé đã trả','routes',32,'Nhánh paid dùng /huy-ve và kiểm tra booking thuộc quyền.'],['Đọc điều kiện và báo giá','cancel-service',6,'Kiểm tra thời gian, vé chưa soát và tỷ lệ áp dụng.'],['Ghi hủy và khoản phải hoàn','ops',493,'SQL kiểm tra lại, ghi hủy và khoản hoàn trong transaction.'],['Đọc trạng thái hoàn','booking-display',23,'Hiển thị kết quả ghi nhận hoặc đang chờ xử lý riêng với trạng thái vé.'],['Kiểm thử đúng ngưỡng','tests-refund',211,'So kết quả đúng 24 giờ với thiếu một microsecond.']],
-    files: ['routes','cancel-controller','cancel-service','refund-model','refund-service','book-model','booking-display','cancel-view','refund-view','detail-view','ops','schema','tests-refund'],
+    steps: [['Route hủy vé đã trả','routes',32,'Nhánh paid dùng /huy-ve và kiểm tra booking thuộc quyền.'],['Đọc điều kiện và báo giá','cancel-service',6,'Kiểm tra thời gian, vé chưa soát và tỷ lệ áp dụng.'],['Ghi hủy và khoản phải hoàn','cancel-service',18,'SQL kiểm tra lại, ghi hủy và khoản hoàn trong transaction.'],['Đọc trạng thái hoàn','booking-display',23,'Hiển thị kết quả ghi nhận hoặc đang chờ xử lý riêng với trạng thái vé.'],['Kiểm thử đúng ngưỡng','tests-refund',211,'So kết quả đúng 24 giờ với thiếu một microsecond.']],
+    files: ['routes','cancel-controller','cancel-service','refund-model','refund-service','book-model','booking-display','cancel-view','refund-view','detail-view','tests-refund'],
   },
   {
     id: 'UC-DV-007', title: 'Áp dụng ưu đãi', nav: 'Ưu đãi và giá vé', description: 'Từ mã khách nhập đến tổng tiền đã chốt. Theo cùng ba con số qua form, SQL và payment.',
     check: ['Tìm được điều kiện về thời gian và phạm vi tuyến.', 'Tính được mức giảm tiền cố định và phần trăm.', 'Giải thích vì sao dữ liệu giá đã ký vẫn phải được đối chiếu ở SQL.'],
     practice: ['Khách đã xem giá nhưng ưu đãi hết hạn trước lúc xác nhận. Có tạo đơn với giá cũ không?', 'Hàm giữ chỗ kiểm tra lại hiệu lực và phạm vi ưu đãi. Service chỉ giữ kết quả nếu các số tiền ghi trong transaction khớp bản xem lại đã ký.'],
-    steps: [['Nhập và xem lại ưu đãi','booking',119,'Controller gọi báo giá với promo khách vừa gửi.'],['Phạm vi và hiệu lực','book-model',26,'Model kiểm tra thời điểm công bố, thời gian áp dụng và tuyến.'],['Tính và ký báo giá','book-service',49,'Tính giảm bằng số nguyên rồi ký dữ liệu phía server.'],['Kiểm tra lại ở DB','ops',350,'Đọc giá/ràng buộc ưu đãi trong transaction giữ chỗ.'],['So tiền và rollback','book-service',78,'Nếu ba số tiền lệch, hủy transaction giữ chỗ.'],['Kiểm thử sửa giá','tests-book',76,'Kiểm tra tính áp dụng, chữ ký và nhất quán khi giá đổi.']],
-    files: ['booking','contact-view','review-view','validate','book-service','book-model','ops','schema','pay-service','tests-book','tests-pay'],
+    steps: [['Nhập và xem lại ưu đãi','booking',119,'Controller gọi báo giá với promo khách vừa gửi.'],['Phạm vi và hiệu lực','book-model',26,'Model kiểm tra thời điểm công bố, thời gian áp dụng và tuyến.'],['Tính và ký báo giá','book-service',49,'Tính giảm bằng số nguyên rồi ký dữ liệu phía server.'],['Kiểm tra lại ở DB','book-service',75,'Đọc giá/ràng buộc ưu đãi trong transaction giữ chỗ.'],['So tiền và rollback','book-service',78,'Nếu ba số tiền lệch, hủy transaction giữ chỗ.'],['Kiểm thử sửa giá','tests-book',76,'Kiểm tra tính áp dụng, chữ ký và nhất quán khi giá đổi.']],
+    files: ['booking','contact-view','review-view','validate','book-service','book-model','pay-service','tests-book','tests-pay'],
   },
   {
     id: 'Bổ sung', title: 'Khứ hồi, demo và đối soát', nav: 'Khứ hồi và demo', description: 'Đọc các phần mở rộng đã tích hợp vào phần Minh. Khứ hồi phối hợp Duy; email vé và ghi hoàn phối hợp Khoa.',
     check: ['Theo trường return_of giữa hai booking.', 'Tìm được nhánh giả lập và các bảo vệ của nó.', 'Xác định tác vụ nền nhận việc khi web đã phản hồi.'],
     practice: ['Hai chiều có chung thời hạn và payment không?', 'Mỗi chiều có booking và payment riêng. return_of liên kết hai đặt chỗ và hàm SQL kiểm tra cùng chủ, đúng thứ tự thời gian và chỉ một chiều về.'],
-    steps: [['Lối sang tìm chiều về','booking',200,'Chi tiết đơn chuẩn bị dữ liệu tìm chuyến đảo chiều.'],['Liên kết hai booking','round',8,'Áp dụng các ràng buộc ngay trong database.'],['Thanh toán giả lập','pay-controller',45,'Demo dùng số tiền từ booking và gọi cùng hàm chốt payment.'],['Sổ đối soát','ledger',1,'Lưu kết quả mỗi sự kiện để kiểm tra với giao dịch ngân hàng.'],['Worker hậu xử lý','jobs',6,'Hết hạn, hoàn demo và gửi email chạy sau request.']],
-    files: ['trip-entry','booking','book-service','book-model','return-view','round','tests-round','pay-controller','pay-service','pay-model','ledger','ledger-update','checkout','tests-sim','jobs','ticket-mail','refund-service'],
+    steps: [['Lối sang tìm chiều về','booking',200,'Chi tiết đơn chuẩn bị dữ liệu tìm chuyến đảo chiều.'],['Liên kết hai booking','book-service',77,'Áp dụng các ràng buộc ngay trong database.'],['Thanh toán giả lập','pay-controller',45,'Demo dùng số tiền từ booking và gọi cùng hàm chốt payment.'],['Sổ đối soát','pay-service',88,'Lưu kết quả mỗi sự kiện để kiểm tra với giao dịch ngân hàng.'],['Worker hậu xử lý','jobs',6,'Hết hạn, hoàn demo và gửi email chạy sau request.']],
+    files: ['trip-entry','booking','book-service','book-model','return-view','tests-round','pay-controller','pay-service','pay-model','checkout','tests-sim','jobs','ticket-mail','refund-service'],
   },
 ];
 file('trip-read', 'src/models/trips/trip-search.model.js', 'Model', 'Phần đếm ghế theo chặng trên trang chi tiết chuyến, ngay trước trang chọn ghế.', `
@@ -486,12 +427,13 @@ file('seat-css', 'public/site.css', 'Giao diện', 'Các selector liên quan đ�
 file('segment-view', 'views/partials/bookings/segment.hbs', 'Giao diện', 'Các trường ẩn bảo toàn chặng qua từng form.', `
 1|Thông số chặng|Dùng hidden input cho vị trí đón và trả, kèm liên kết chiều về nếu có. Middleware kiểm tra lại khi form gửi lên.
 `);
-file('env', 'src/config/env.js', 'Cấu hình', 'Cách mã nguồn đọc SePay, giả lập và các chu kỳ của booking.', `
+file('env', 'src/config/env.js', 'Cấu hình', 'Đọc cấu hình thanh toán, trợ lý NVIDIA và thời gian chờ.', `
 121|Chọn chế độ SePay|Đọc disabled/test/live. Chế độ disabled chỉ trả cấu hình giả lập khi có bật và không ở production.
 133|Kiểm tra cấu hình ngân hàng|Đọc cấu hình cổng, chủ nhận và bí mật nhận webhook. Dữ liệu thật đến từ biến môi trường.
+147|Cấu hình trợ lý|Máy chủ chọn model từ môi trường và chạy bằng quy tắc khi thiếu khóa.
 182|Chu kỳ booking|Thiết lập chu kỳ polling, dọn đơn hết hạn, giới hạn batch và hạn cookie tra cứu.
 188|Bàn giao thanh toán và thư|Cấu hình SMTP và SePay được đọc riêng. Worker dùng thêm chu kỳ đọc hàng chờ gửi vé.
-`, '121-145,182-189,191-194');
+`, '121-161,182-194');
 file('worker', 'src/worker.js', 'Worker', 'Tiến trình tách riêng phục vụ hết hạn, hoàn demo và gửi vé khi triển khai.', `
 1|Nạp phụ thuộc|Dùng cùng config, database, mailer và job scheduler với ứng dụng web.
 7|Xác minh cấu hình|Nạp cấu hình và yêu cầu SMTP cho tiến trình gửi email vé độc lập.

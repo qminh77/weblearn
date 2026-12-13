@@ -67,15 +67,13 @@ export const seatWalkthrough = [
     ],
   },
   {
-    title: 'Tính phần chồng nhau trong PostgreSQL',
-    file: 'sql-actions',
-    context: 'Ví dụ một ghế có booking từ điểm 1 đến điểm 2. Hãy so chặng đang xem 1 → 3 với chặng 2 → 3.',
+    title: 'Một ghế, hai chặng khác nhau',
+    file: 'tests-book',
+    context: 'Hãy giữ nguyên seats[2] và thay hai điểm đón trả. Dự đoán trạng thái trước khi đọc vế phải của assert.equal.',
     points: [
-      [30, 'Đúng chuyến', 'Chỉ những booking có cùng trip_id mới ảnh hưởng ghế của chuyến đang xem. Một chuyến khác chạy cùng tuyến không tác động kết quả.'],
-      [31, 'Chỉ tính đơn còn hiệu lực', 'Đơn paid được xét là đã chiếm ghế. Đơn pending chỉ được xét nếu thời gian giữ chưa hết.'],
-      [32, 'Hết hạn tính từ giờ database', 'Tại đúng biên hết hạn, điều kiện held_at > p_at - hold_duration() sai. Ghế có thể hiện lại là available trước khi worker kịp ghi trạng thái expired.'],
-      [33, 'Hai dấu < quyết định chồng chặng', 'Chặng 1 → 2 và 1 → 3 chồng nhau vì 1 < 3 và 1 < 2 đều đúng. Với chặng xem 2 → 3 thì 2 < 2 sai, nên ghế ở chặng 2 → 3 vẫn còn nếu không có đơn khác. Đó là lý do hai chặng liền kề có thể dùng chung ghế.'],
-      [27, 'Phân biệt sold và held', 'Sau khi lọc chặng, SQL gom theo từng ID ghế. Có ít nhất một booking paid thì trả sold; chỉ có booking pending còn hạn thì trả held.'],
+      [190, 'Chặng 1 → 2', 'Tìm đúng ghế bằng ID trong JSON. Đơn đã trả tiền chiếm đoạn 1 → 2 nên kết quả là sold. Đơn đang giữ còn hạn thì cho held.'],
+      [191, 'Chặng 2 → 3', 'Hai đoạn trùng khi điểm đầu mỗi đoạn nhỏ hơn điểm cuối đoạn kia. Ở đây 2 < 2 sai nên chặng sau vẫn available nếu ghế chưa bị đơn khác chiếm. Với chặng 1 → 3 thì cả hai phép so sánh đều đúng.'],
+      [192, 'Thử giữ thật trong bài test', 'Khách khác gửi yêu cầu giữ cùng ID ghế từ 2 đến 3. Đọc tiếp kết quả để phân biệt việc hiển thị trạng thái và việc máy chủ chấp nhận giữ ghế.'],
     ],
   },
   {

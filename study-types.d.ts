@@ -56,7 +56,7 @@ interface Window {
     files: Record<string, SourceFile>;
     lessons: Lesson[];
     members: Member[];
-    seatWalkthrough: GuideStep[];
+    guides: Record<string, GuideStep[]>;
     revision: string;
   };
 }

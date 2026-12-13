@@ -5,14 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { files, lessons } from './curriculum.mjs';
 import { specific, links } from './annotations.mjs';
 import { seatWalkthrough } from './seat-walkthrough.mjs';
+import { addGuides } from './logic.mjs';
 import { loadTeam } from './team.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repo = process.argv[2] ? resolve(process.argv[2]) : resolve(here, '../project');
 const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' });
-const revision = git('rev-parse', '--verify', '7993424^{commit}').trim();
+const revision = git('rev-parse', '--verify', '53e19c1^{commit}').trim();
 const read = (path) => git('show', revision + ':' + path).replace(/\n$/, '');
 const members = loadTeam({ read, files, lessons });
+
+const guides = { 'UC-DV-001': seatWalkthrough, ...addGuides(files, lessons, specific) };
 
 function lineNote(source, block) {
   const line = source.trim();
@@ -161,14 +164,14 @@ for (const [fileId, byLine] of Object.entries(links)) {
     }
   }
 }
-for (const step of seatWalkthrough) {
-  const included = lessons[0].files.includes(step.file);
+for (const [uc, guide] of Object.entries(guides)) for (const step of guide) {
+  const included = lessons.find(lesson => lesson.id === uc).files.includes(step.file);
   const lines = mappedFiles[step.file]?.groups.flat();
   if (!included || step.points.some(([line]) => !lines?.some((row) => row.number === line))) {
-    throw new Error('Bước UC-DV-001 trỏ ngoài phần mã nguồn: ' + step.title);
+    throw new Error('Bước của bài trỏ ngoài phần mã nguồn: ' + step.title);
   }
 }
-const payload = { revision: revision.slice(0, 7), files: mappedFiles, lessons, seatWalkthrough, members };
+const payload = { revision: revision.slice(0, 7), files: mappedFiles, lessons, guides, members };
 await writeFile(resolve(here, 'study-data.js'), 'window.TICKET_BUS_STUDY = ' + JSON.stringify(payload).replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029') + ';\n');
 const rows = Object.values(mappedFiles).flatMap((file) => file.groups.flat());
 console.log(lessons.length + ' bài, ' + Object.keys(mappedFiles).length + ' tệp, ' + rows.length + ' dòng, ' + rows.filter((row) => row.detailed).length + ' mốc chú thích cụ thể, ' + payload.revision);

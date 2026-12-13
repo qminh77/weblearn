@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { files, lessons, revision, members, seatWalkthrough } = window.TICKET_BUS_STUDY;
+  const { files, lessons, revision, members, guides } = window.TICKET_BUS_STUDY;
   function byId<T extends HTMLElement = HTMLElement>(id: string): T {
     const node = document.getElementById(id);
     if (!node) throw new Error('Thiếu phần tử ' + id);
@@ -64,7 +64,7 @@
   }
 
   function defaultStep(lesson: Lesson) {
-    return lesson.id === 'UC-DV-001' ? lesson.steps[3] : lesson.steps[0];
+    return lesson.steps[0];
   }
 
   function showLesson(lesson: Lesson) {
@@ -116,7 +116,7 @@
     const term = normalize(lessonFilter.value.trim());
     const actor = actorFilter.value;
     const list = lessons.filter((item) => item.member === current.lesson.member
-      && normalize(item.id + ' ' + item.title + ' ' + item.group).includes(term)
+      && normalize(item.id + ' ' + item.title + ' ' + item.group + ' ' + item.description).includes(term)
       && (!actor || normalize(item.dossier?.actor ?? '').includes(actor)));
     const entries: HTMLElement[] = [];
     let group = '';
@@ -140,9 +140,12 @@
     }
   }
 
-  function openWalkthrough(step: number, requestedLine?: number) {
-    const guide = seatWalkthrough[step];
-    const lesson = lessons.find(({ id }) => id === 'UC-DV-001');
+  function walkthrough(lesson: Lesson = current.lesson): GuideStep[] {
+    return guides[lesson.id] ?? [];
+  }
+
+  function openWalkthrough(step: number, requestedLine?: number, lesson: Lesson = current.lesson) {
+    const guide = walkthrough(lesson)[step];
     if (!guide || !lesson) return;
     openSelection(lesson, guide.file, requestedLine ?? guide.points[0][0], step);
   }
@@ -150,7 +153,7 @@
   function advanceWalkthrough() {
     if (current.guide === null) return;
     const next = current.guide + 1;
-    if (next >= seatWalkthrough.length) {
+    if (next >= walkthrough().length) {
       showLearning(false);
       return;
     }
@@ -161,8 +164,8 @@
 
   function renderWalkthrough() {
     const { lesson, guide } = current;
-    const step = guide === null ? undefined : seatWalkthrough[guide];
-    byId('start-walkthrough').hidden = lesson.id !== 'UC-DV-001' || !!step;
+    const step = guide === null ? undefined : walkthrough()[guide];
+    byId('start-walkthrough').hidden = !walkthrough(lesson).length || !!step;
     byId('free-flow').hidden = !!step;
     byId('walkthrough').hidden = !step;
     byId('walk-line-area').hidden = !step;
@@ -170,11 +173,11 @@
     for (const row of code.querySelectorAll('.walk-target')) row.classList.remove('walk-target');
     if (!step || guide === null) return;
     const number = guide + 1;
-    byId('walk-count').textContent = 'Bước ' + number + ' / ' + seatWalkthrough.length;
+    byId('walk-count').textContent = 'Bước ' + number + ' / ' + walkthrough().length;
     byId('walk-title').textContent = step.title;
     byId('walk-context').textContent = step.context;
     byId<HTMLButtonElement>('walk-previous').disabled = number === 1;
-    byId('walk-next').textContent = number === seatWalkthrough.length ? 'Tự kiểm tra ↗' : 'Bước tiếp →';
+    byId('walk-next').textContent = number === walkthrough().length ? 'Tự kiểm tra ↗' : 'Bước tiếp →';
     byId('walk-lines').replaceChildren(...step.points.map(([line, title]) => {
       rowButtons.get(line)?.classList.add('walk-target');
       const point = button('walk-point', undefined, () => selectLine(line));
@@ -263,7 +266,10 @@
   function activeStep() {
     const matching = current.lesson.steps.map((step, index) => ({ id: step[1], line: step[2], index }))
       .filter((step) => step.id === current.fileId);
-    return (matching.findLast((step) => step.line <= cursor) ?? matching[0])?.index ?? -1;
+    const point = walkthrough().findIndex(step => step.file === current.fileId && step.points.some(([line]) => line === cursor));
+    if (point >= 0 && current.lesson.id !== 'UC-DV-001') return point;
+    matching.sort((a, b) => a.line - b.line);
+    return (matching.findLast(step => step.line <= cursor) ?? matching[0])?.index ?? -1;
   }
 
   function moveInCode(number: number, focus = false) {
@@ -297,7 +303,7 @@
     byId('line-badge').textContent = 'Dòng ' + number;
     byId('line-position').textContent = 'L' + number + ' / ' + file.total;
     byId('excerpt').textContent = row.text.trim() || '(dòng trống)';
-    const guidePoint = current.guide === null ? undefined : seatWalkthrough[current.guide].points.find(([at]) => number === at);
+    const guidePoint = current.guide === null ? undefined : walkthrough()[current.guide].points.find(([at]) => number === at);
     byId('line-note').textContent = guidePoint?.[2] ?? row.explanation;
     for (const point of byId('walk-lines').querySelectorAll<HTMLButtonElement>('button')) {
       point.setAttribute('aria-current', String(point.dataset.line === String(number)));
@@ -320,7 +326,7 @@
     const next = lesson.steps[stepIndex + 1];
     byId('next-area').hidden = !next && current.guide === null;
     if (current.guide !== null) {
-      const upcoming = seatWalkthrough[current.guide + 1];
+      const upcoming = walkthrough()[current.guide + 1];
       const button = byId('next-step');
       button.textContent = upcoming ? upcoming.title + ' →' : 'Tự kiểm tra và xem Checklist ↗';
       button.title = upcoming?.context ?? '';
@@ -376,9 +382,9 @@
     const lesson = lessons.find(({ id }) => params.get('uc') === id) ?? lessons[0];
     const fileId = params.get('file');
     const requestedStep = Number(params.get('guide')) - 1;
-    const step = seatWalkthrough[requestedStep];
-    if (lesson.id === 'UC-DV-001' && step) {
-      openWalkthrough(requestedStep, fileId === step.file ? Number(params.get('line')) : undefined);
+    const step = walkthrough(lesson)[requestedStep];
+    if (step) {
+      openWalkthrough(requestedStep, fileId === step.file && params.has('line') ? Number(params.get('line')) : undefined, lesson);
       return;
     }
     if (fileId && lesson.files.includes(fileId)) openSelection(lesson, fileId, Number(params.get('line')));
@@ -479,6 +485,17 @@
     };
     if (guide) {
       heading.textContent = 'Cách đọc trong phòng học';
+      body.append(element('h3', '', 'Học theo tình huống'));
+      for (const lesson of lessons.filter(item => guides[item.id])) {
+        const jump = button('text-button', lesson.id + ' · ' + lesson.title + ' →', () => {
+          dialog.close();
+          openWalkthrough(0, undefined, lesson);
+          byId('walk-title').focus();
+        });
+        const paragraph = element('p', '');
+        paragraph.append(jump);
+        body.append(paragraph);
+      }
       body.append(
         list(['Chọn một UC ở cột trái. Đọc các mốc trong Luồng đọc để biết thứ tự gọi qua các lớp.',
           'Chọn file, rồi bấm số dòng hoặc phần code. Cột giải thích có ý nghĩa của dòng và vai trò của đoạn bao quanh.',

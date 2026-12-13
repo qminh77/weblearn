@@ -3,7 +3,7 @@ export const members = [
   { id: 'khoi', name: 'Khôi', domain: 'Tài khoản', summary: 'Đăng ký, OTP, phiên đăng nhập, hồ sơ, lịch sử và phân quyền người dùng.', count: 17 },
   { id: 'khang', name: 'Khang', domain: 'Danh mục', summary: 'Danh mục chuyến xe và nội dung công khai, từ bến/điểm dừng đến chính sách và ưu đãi.', count: 64 },
   { id: 'duy', name: 'Duy', domain: 'Chuyến xe', summary: 'Lập lịch, quản lý điểm dừng, mở bán, vận hành chuyến và tìm chuyến công khai.', count: 21 },
-  { id: 'khoa', name: 'Khoa', domain: 'Vận hành', summary: 'Quản trị đơn, vé điện tử, email, hoàn tiền, soát vé, báo cáo và trợ lý.', count: 20 },
+  { id: 'khoa', name: 'Khoa', domain: 'Vận hành', summary: 'Quản trị đơn, vé điện tử, email, hoàn tiền, soát vé, báo cáo và trợ lý AI NVIDIA.', count: 20 },
 ];
 
 const fileDefs = {
@@ -78,22 +78,22 @@ function flowFactory(read) {
 
   const account = [
     [9,40,'register','account-core',48,'Tạo user với vai trò do server chọn. Tài khoản cần xác thực trước khi dùng luồng khách.','otp-db'],
-    [10,86,'verify','account-core',89,'Xác nhận OTP gắn với email rồi đánh dấu xác thực và cài mật khẩu khi luồng yêu cầu.','otp-db'],
-    [11,106,'resend','account-core',70,'Dùng cùng quy tắc giới hạn tần suất và thời gian chờ để gửi lại OTP.','otp-db'],
-    [12,59,'login','account-core',119,'Kiểm mật khẩu và trạng thái xác thực trước khi tạo phiên; điều hướng theo vai trò.','session-db'],
+    [10,86,'verify','account-core',96,'Xác nhận OTP gắn với email rồi đánh dấu xác thực và cài mật khẩu khi luồng yêu cầu.','otp-db'],
+    [11,106,'resend','account-core',77,'Dùng cùng quy tắc giới hạn tần suất và thời gian chờ để gửi lại OTP.','otp-db'],
+    [12,59,'login','account-core',126,'Kiểm mật khẩu và trạng thái xác thực trước khi tạo phiên; điều hướng theo vai trò.','session-db'],
     [13,80,null,'session-db',20,'Thu hồi phiên hiện tại và dọn cookie khỏi trình duyệt.','session-db'],
-    [14,106,'forgot','account-core',156,'Khởi tạo yêu cầu khôi phục với phản hồi phù hợp để kiểm soát lộ thông tin tài khoản.','otp-db'],
-    [15,128,'reset','account-core',138,'Dùng OTP còn hiệu lực, lưu mật khẩu mới và thu hồi các phiên của tài khoản.','otp-db'],
+    [14,106,'forgot','account-core',163,'Khởi tạo yêu cầu khôi phục với phản hồi phù hợp để kiểm soát lộ thông tin tài khoản.','otp-db'],
+    [15,128,'reset','account-core',145,'Dùng OTP còn hiệu lực, lưu mật khẩu mới và thu hồi các phiên của tài khoản.','otp-db'],
     [16,151,'profile','user-db',7,'Tải hồ sơ dùng danh tính gắn trên phiên hiện hành.','user-db'],
     [16,162,'profile','user-core',5,'Chỉ cập nhật các trường hồ sơ mà server cho phép và giữ định danh người đang đăng nhập.','user-db'],
   ];
   const userAdmin = [
-    [9,44,'index','user-db',53,'Giới hạn quyền admin, lọc theo role và tìm kiếm rồi áp dụng phân trang.'],
-    [11,60,'detail','user-db',90,'Lấy đúng tài khoản đã chọn cùng phần lịch sử liên quan cho màn hình quản trị.'],
-    [10,78,'create','account-core',48,'Admin chọn cách thiết lập; service kiểm tra quyền và tạo tài khoản theo cấu hình.'],
-    [12,96,'edit','user-core',13,'Đổi các trường hồ sơ qua transaction và kiểm tra lại quyền actor.'],
-    [14,135,'delete','user-core',13,'Kiểm tra các liên kết và bảo vệ admin cuối trước thao tác xóa.'],
-    [13,110,'role','user-core',13,'Kiểm tra role hợp lệ, bảo vệ admin cuối và thu hồi phiên khi đổi quyền.'],
+    [9,43,'index','user-db',53,'Giới hạn quyền admin, lọc theo role và tìm kiếm rồi áp dụng phân trang.'],
+    [11,59,'detail','user-db',90,'Lấy đúng tài khoản đã chọn cùng phần lịch sử liên quan cho màn hình quản trị.'],
+    [10,76,'create','account-core',48,'Admin nhập mật khẩu ban đầu. Service xác minh quyền và đánh dấu email đã xác thực.'],
+    [12,94,'edit','user-core',13,'Đổi các trường hồ sơ qua transaction và kiểm tra lại quyền actor.'],
+    [14,133,'delete','user-core',13,'Kiểm tra các liên kết và bảo vệ admin cuối trước thao tác xóa.'],
+    [13,108,'role','user-core',13,'Kiểm tra role hợp lệ, bảo vệ admin cuối và thu hồi phiên khi đổi quyền.'],
   ];
 
   function khoi(number) {
@@ -185,7 +185,7 @@ function flowFactory(read) {
     [33,316,'confirm','trip-core',230,'Xóa điểm chưa bị giá chặng tham chiếu, rồi kiểm tra bố cục giờ của các điểm còn lại.'],
     [21,316,'confirm','trip-core',277,'Service đối chiếu các điều kiện mở bán trước khi SQL chuyển trạng thái.'],
     [22,316,'confirm','trip-core',343,'Hủy chuyến nháp theo action riêng và cập nhật trạng thái theo quyền admin.'],
-    [23,340,'cancel','ops',162,'Đi theo quy tắc hủy chuyến đang mở bán và xử lý booking bị ảnh hưởng trong SQL.'],
+    [23,340,'cancel','trip-core',322,'cancel-active yêu cầu trạng thái active. Sau khi kiểm tra trạng thái hiện tại, transitionTrip chuyển chuyến sang cancelled.'],
     [24,316,'confirm','trip-core',322,'Dùng action vận hành, chuyển trạng thái có kiểm tra mốc và điều kiện chuyến.'],
     [25,316,'confirm','trip-core',322,'Xác nhận hoàn thành theo quy tắc chuyển trạng thái của chuyến.'],
   ];
@@ -233,7 +233,7 @@ function flowFactory(read) {
     if (number <= 11) return dataFlow('Hủy và hoàn',[
       route('admin-book-route',number === 9 ? 26 : number === 10 ? 27 : 25,'Đi theo nhánh hủy pending, hủy paid hoặc chi tiết kết quả hoàn.'),
       controller(number === 11 ? 'admin-book-http' : 'cancel-controller',number === 11 ? 70 : 33,'Đọc điều kiện, trạng thái và phản hồi khi yêu cầu hủy hoặc xem hoàn.'),
-      data(number === 11 ? 'refund-model' : 'ops',number === 11 ? 16 : 493,'Đối chiếu trạng thái booking với hàng hủy và hoàn được ghi trong PostgreSQL.'),
+      data(number === 11 ? 'refund-model' : 'cancel-service',number === 11 ? 16 : 18,'Đối chiếu trạng thái booking với hàng hủy và hoàn được ghi trong PostgreSQL.'),
       view('views/admin/bookings/' + (number === 11 ? 'detail' : 'cancel') + '.hbs'),
     ],['tests-refund','refund-service']);
     if (number <= 13) return dataFlow('Hành khách và soát vé',[
@@ -250,11 +250,11 @@ function flowFactory(read) {
         view('views/admin/reports/' + (number === 14 ? 'dashboard' : 'detail') + '.hbs'),
       ],['reports-test','report-shape']);
     }
-    const line = number === 18 ? 154 : number === 19 ? 235 : 261;
+    const line = number === 18 ? 157 : number === 19 ? 264 : 297;
     const purpose = ['Trợ lý hiểu yêu cầu tìm chuyến rồi truy vấn lịch trong database.','Chỉ tra cứu sau khi có cặp mã/email hợp lệ và cấp quyền xem đúng booking.','Đọc nguồn chính sách/FAQ đã công khai và gắn nội dung phản hồi với nguồn tìm được.'][number - 18];
     return dataFlow('Trợ lý ảo',[
       route('assistant-route',11,'Tin nhắn gửi đến action message dưới dạng yêu cầu JSON.'),
-      controller('assistant-http',37,'API kiểm tra thông tin đầu vào và xây phản hồi với ngữ cảnh người dùng.'),
+      controller('assistant-http',39,'API kiểm tra thông tin đầu vào và xây phản hồi với ngữ cảnh người dùng.'),
       data('assistant-core',line,purpose),view('views/site/assistant/index.hbs'),
     ],['assistant-test',number === 20 ? 'assistant-knowledge' : 'assistant-language']);
   }

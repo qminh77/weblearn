@@ -56,16 +56,6 @@ export const specific = {
     63: 'Lỗi mạng/JSON làm bookable false ở phía giao diện, nên updateSummary khóa nút bước tiếp theo.',
     72: 'Chờ refresh xong rồi mới đặt timer mới. Các lần polling của một tab không chạy chồng nhau.',
   },
-  'sql-actions': {
-    8: 'Khóa hàng chuyến trước khi đọc trạng thái đơn để phối hợp với thứ tự khóa của thanh toán.',
-    14: 'Đã paid thì từ chối hủy pending; nhánh hủy vé đã thanh toán phải kiểm tra điều kiện hoàn.',
-    27: 'bool_or trả true nếu có ít nhất một booking paid trong nhóm ghế đã lọc; khi đó trạng thái là sold.',
-    29: 'booking_seats nối một ghế vật lý với booking đang chiếm nó trên một chặng.',
-    31: 'Đơn paid chiếm ghế; đơn pending chỉ được xét trong cửa sổ giữ. Cancelled và expired không qua điều kiện.',
-    32: 'held_at phải lớn hơn thời điểm đang xét trừ thời lượng giữ. Đúng biên hết hạn thì đơn không còn chặn ghế.',
-    33: 'Khoảng của đơn cũ [board_pos, alight_pos) giao chặng đang xem [p_board, p_alight) khi thỏa cả hai dấu <. Hai khoảng chỉ chạm đầu mút không giao nhau.',
-    34: 'Gom theo ID ghế để mỗi ghế đang bị chiếm chỉ có một trạng thái trả về.',
-  },
   'book-service': {
     42: 'Truy vấn lại ghế theo đúng layout và những ID người dùng chọn. Kết quả không đến từ checkbox đã render.',
     44: 'Dữ liệu tới từ polling có thể cũ. Server từ chối nếu một trong các ghế đã chuyển sang held hoặc sold.',
@@ -106,16 +96,6 @@ export const specific = {
     13: 'HMAC được tính theo chuỗi timestamp, dấu chấm và Buffer body đúng như đã nhận.',
     23: 'Chuyển dấu cách sang T để helper parseDate đọc thời gian theo cách dự án quy định.',
   },
-  'ops': {
-    300: 'FOR UPDATE khóa chính hàng chuyến. Khi hai khách yêu cầu cùng ghế, lượt sau chờ lượt trước trước khi kiểm tra độ khả dụng.',
-    342: 'Ba số đếm phải bằng nhau và khác 0 để đảm bảo yêu cầu có ghế, mỗi ID xuất hiện một lần và đều thuộc xe.',
-    346: 'occupied_seats dùng logic giao chặng đang dùng bởi sơ đồ; lần ghi lấy kết quả sau khóa chuyến.',
-    355: 'Kiểm tra bắt đầu, kết thúc và công bố bằng mốc do database chốt khi xử lý, kể cả khi form đã báo giá trước đó.',
-    362: 'least giới hạn số tiền giảm ở tổng tiền vé. Nhánh phần trăm giữ phép tính chính xác bằng numeric và làm tròn xuống một VND.',
-    369: 'Nếu ưu đãi hết hiệu lực trong thời gian chờ khóa thì bỏ thao tác, kể cả đã qua lần kiểm tra trước.',
-    373: 'Đây là lệnh INSERT booking với mã yêu cầu, chủ, chặng, giá và giờ giữ đã chốt.',
-    378: 'Dữ liệu hành khách được tách từ JSON để ghi một hàng cho từng ghế của booking.',
-  },
   'access': {
     12: 'Chữ ký bao booking ID, ngữ cảnh phiên và thời gian hết hạn. Cookie của một đơn không chứng minh quyền với đơn khác.',
     17: 'Path giới hạn cookie ở /dat-cho/<id>. HttpOnly giảm khả năng JavaScript đọc nó; sameSite và secure áp dụng theo cấu hình.',
@@ -134,7 +114,6 @@ export const links = {
     25: [['Mở action JSON', 'booking', 76], ['Xem trình duyệt gọi API', 'seat-js', 26]],
     28: [['Mở confirm()', 'booking', 145]],
     29: [['Mở action tra cứu', 'booking', 177]],
-    31: [['Mở nhánh hủy pending', 'sql-actions', 2]],
     32: [['Đọc kiểm tra điều kiện hoàn', 'cancel-service', 6]],
   },
   booking: {
@@ -147,13 +126,6 @@ export const links = {
     184: [['Xem cookie được tạo thế nào', 'access', 14]],
   },
   'book-model': {
-    15: [['Mở SQL seat_claims()', 'sql-actions', 24]],
-    20: [['Đọc bảng trạng thái trong SQL', 'sql-actions', 27]],
-    43: [['Mở SQL hold_booking()', 'ops', 276]],
-  },
-  'sql-actions': {
-    24: [['Quay lại nơi gọi từ Knex', 'book-model', 14]],
-    33: [['Xem test cùng ghế ở hai chặng', 'tests-book', 190]],
   },
   'seat-js': {
     29: [['Mở controller trả JSON', 'booking', 76]],
@@ -162,9 +134,6 @@ export const links = {
   'book-service': {
     42: [['Mở model đọc ghế', 'book-model', 14]],
     49: [['Mở query kiểm tra ưu đãi', 'book-model', 26]],
-    75: [['Xem SQL kiểm tra ghế sau khi khóa', 'ops', 345]],
-    77: [['Xem quy tắc gắn chiều về', 'round', 8]],
-    78: [['Mở view booking_totals', 'ops', 412]],
   },
   'pay-controller': {
     34: [['Mở startSepay()', 'pay-service', 36]],
@@ -174,16 +143,8 @@ export const links = {
   'pay-service': {
     54: [['Xem test sự kiện sai số tiền', 'tests-pay', 111]],
     61: [['Xem test mốc giờ của giao dịch', 'tests-pay', 386]],
-    66: [['Mở bus.finish_payment()', 'ops', 453]],
-    88: [['Mở cấu trúc sổ chuyển khoản', 'ledger', 1]],
-  },
-  ops: {
-    346: [['Mở SQL xác định chặng bị chiếm', 'sql-actions', 33]],
-    480: [['Theo hàng chờ gửi vé', 'ticket-mail', 34]],
-    516: [['Xem test chính xác 24 giờ', 'tests-refund', 211]],
   },
   'cancel-service': {
     7: [['Xem query kiểm tra hủy vé', 'refund-model', 1]],
-    18: [['Xem hủy pending trong SQL', 'sql-actions', 2], ['Xem SQL hủy vé đã trả', 'ops', 493]],
   },
 };
